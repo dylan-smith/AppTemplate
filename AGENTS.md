@@ -151,6 +151,10 @@ node .github/scripts/file-sizes.cjs
   its API and UI changes. Splitting it into an API PR and a UI PR is the last resort.
 - Make sure the backend and frontend checks pass for the areas you touched.
 - When a change affects the UI, take screenshots and attach them to the PR description.
+- Answer the PR template's "App template" line in every PR: does the template this app was built from need the same
+  change? Before opening the PR, compare the files it changes with the shared parts in `docs/agents/app-template.md`.
+  When the template needs the change, open the template's issue or PR and link it; when it doesn't, write "Not
+  needed:" and a reason of a few words. Nothing checks the answer, so don't leave the line empty.
 - Leave out of the description what GitHub already shows, so a push or a new PR in the stack doesn't mean editing it:
   - A stacked PR names only the PR directly below it ("Stacked on #N"), never the whole stack.
   - Don't state test totals or CI results. CI's checks and its test-results comment show them.

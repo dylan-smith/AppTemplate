@@ -16,8 +16,7 @@ param(
     [ValidatePattern('^[A-Z][A-Za-z0-9]+$')][string]$From = 'AppTemplate'
 )
 
-$ErrorActionPreference = 'Stop'
-Set-StrictMode -Version Latest
+. "$PSScriptRoot/Common.ps1"
 
 $root = (Resolve-Path $Path).Path
 $skipDirs = '.git', 'node_modules', 'bin', 'obj', 'dist', 'TestResults', 'playwright-report', 'test-results'
@@ -30,11 +29,16 @@ $pairs = @(
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 $utf8WithBom = [System.Text.UTF8Encoding]::new($true)
 
-function Get-Renamed([string]$text) {
+# The template's repository keeps its name in $TemplateRepoFiles. Everywhere else it becomes the app's own.
+$templateRepo = "dylan-smith/$From"
+$templateRepoHeld = "dylan-smith/`0"
+
+function Get-Renamed([string]$text, [switch]$KeepTemplateRepo) {
+    if ($KeepTemplateRepo) { $text = $text.Replace($templateRepo, $templateRepoHeld, [System.StringComparison]::Ordinal) }
     foreach ($pair in $pairs) {
         $text = $text.Replace($pair.From, $pair.To, [System.StringComparison]::Ordinal)
     }
-    $text
+    $text.Replace($templateRepoHeld, $templateRepo, [System.StringComparison]::Ordinal)
 }
 
 function Test-Skipped([string]$fullName) {
@@ -49,7 +53,8 @@ $filesChanged = 0
 foreach ($file in Get-ChildItem -LiteralPath $root -Recurse -File -Force) {
     if ((Test-Skipped $file.FullName) -or ($binaryExtensions -contains $file.Extension.ToLowerInvariant())) { continue }
     $text = [System.IO.File]::ReadAllText($file.FullName)
-    $renamed = Get-Renamed $text
+    $relative = [System.IO.Path]::GetRelativePath($root, $file.FullName).Replace('\', '/')
+    $renamed = Get-Renamed $text -KeepTemplateRepo:($TemplateRepoFiles -contains $relative)
     if (-not [string]::Equals($renamed, $text, [System.StringComparison]::Ordinal)) {
         # Keep a byte order mark when the file had one, so the rename is the only change.
         $bytes = [System.IO.File]::ReadAllBytes($file.FullName)

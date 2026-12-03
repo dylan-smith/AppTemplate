@@ -7,6 +7,13 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 $script:Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 
+# An app keeps pointing at the template it came from, so the files that ask whether the template needs a change
+# too (docs/agents/app-template.md) keep the template's repository name when the app gets its own name and owner.
+$script:TemplateRepoFiles = @(
+    '.github/PULL_REQUEST_TEMPLATE.md',
+    'docs/agents/app-template.md'
+)
+
 function Write-Step([string]$Message) {
     Write-Host ''
     Write-Host "== $Message" -ForegroundColor Cyan
