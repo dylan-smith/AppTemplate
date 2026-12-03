@@ -6,8 +6,11 @@ name: Dependabot Auto-merge
 # Requires the AUTOMERGE_TOKEN Dependabot secret (Settings > Secrets > Dependabot): a
 # fine-grained PAT for this repo with Contents and Pull requests read/write. GITHUB_TOKEN
 # can't be used because merges made through it don't trigger the push workflows that deploy.
+#
+# Runs on pull_request, not pull_request_target, which GitHub blocks on public repositories by
+# default. A run Dependabot triggers can still read Dependabot secrets.
 
-on: pull_request_target
+on: pull_request
 
 permissions:
   contents: read
