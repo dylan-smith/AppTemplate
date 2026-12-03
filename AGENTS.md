@@ -62,9 +62,7 @@ npm run test:e2e
 
 ## Conventions
 
-- Keep changes minimal and scoped to the requested task. Don't edit unrelated files for style.
-- Reuse existing patterns and naming in nearby files, and match the surrounding comment density.
-- Avoid new dependencies unless they're needed.
+- Match the comment density of nearby files.
 - Keep logic in the backend where possible, and limit the frontend to UI and rendering. Validation, business rules,
   naming rules and generating files belong in the API.
 - Give API requests and responses typed values: a number is a JSON number, a date is `YYYY-MM-DD` and a fixed set
@@ -84,13 +82,6 @@ npm run test:e2e
     values ready to store, or null after adding a message for every problem, and the controller then returns
     `ValidationProblem(ModelState)`. The request's fields are all optional and have no attributes, so the validator
     writes every message, and anything a rule needs from the database is passed in.
-- Formatting is enforced: `.editorconfig` + `dotnet format` for C#, Prettier + ESLint for the
-  frontend. Line endings are LF.
-- Warnings fail the build. The backend uses `AnalysisLevel` `latest-recommended` with
-  `TreatWarningsAsErrors` (`backend/Directory.Build.props`). Frontend ESLint uses type-checked
-  typescript-eslint rules plus the jsx-a11y, Vitest, Testing Library and Playwright plugins, with
-  `--max-warnings 0`.
-- Add or update tests for new or changed behavior.
 
 ### Sign-in and data ownership
 
@@ -125,8 +116,11 @@ npm run test:e2e
 
 ## Pull requests
 
-- Keep PRs small and focused, and follow `.github/PULL_REQUEST_TEMPLATE.md`.
-- Make sure the backend and frontend checks pass for the areas you touched.
+- Open one PR per ticket, following `.github/PULL_REQUEST_TEMPLATE.md`.
+- Base each PR on `main`, so that tickets can be worked on in parallel. Stack a PR on another only when it needs that
+  PR's changes, and then open it without waiting for that PR's review.
+- Split a ticket too large for one PR vertically: into smaller features that could each ship on their own, each with
+  its API and UI changes. Splitting it into an API PR and a UI PR is the last resort.
 - When a change affects the UI, take screenshots and attach them to the PR description.
 - Leave out of the description what GitHub already shows, so a push or a new PR in the stack doesn't mean editing it:
   - A stacked PR names only the PR directly below it ("Stacked on #N"), never the whole stack.
