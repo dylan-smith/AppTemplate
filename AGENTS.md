@@ -126,6 +126,11 @@ npm run test:e2e
 ## Pull requests
 
 - Keep PRs small and focused, and follow `.github/PULL_REQUEST_TEMPLATE.md`.
+- Open one or more PRs for each ticket, never one large PR that spans several tickets.
+- Base each PR on `main`, so that PRs can be worked on in parallel. Stack a PR on another only when it needs that
+  PR's changes, and then open it without waiting for that PR's review.
+- Split a ticket too large for one PR vertically: into smaller features that could each ship on their own, each with
+  its API and UI changes. Splitting it into an API PR and a UI PR is the last resort.
 - Make sure the backend and frontend checks pass for the areas you touched.
 - When a change affects the UI, take screenshots and attach them to the PR description.
 - Leave out of the description what GitHub already shows, so a push or a new PR in the stack doesn't mean editing it:
