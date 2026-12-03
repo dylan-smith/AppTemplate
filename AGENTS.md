@@ -91,6 +91,9 @@ npm run test:e2e
   typescript-eslint rules plus the jsx-a11y, Vitest, Testing Library and Playwright plugins, with
   `--max-warnings 0`.
 - Add or update tests for new or changed behavior.
+- The API's contract is committed as `backend/AppTemplate.Api.Tests/openapi.snapshot.json`, and a backend test fails
+  when the OpenAPI document differs from it. When a change to the contract is intended, rewrite the snapshot with the
+  command in the failure message and commit it, so the reviewer sees the change as a diff.
 
 ### Sign-in and data ownership
 
