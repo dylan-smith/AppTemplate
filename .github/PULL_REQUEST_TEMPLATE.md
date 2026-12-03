@@ -6,6 +6,10 @@
 
 <!-- Link the issue this PR addresses, e.g. "Closes #123" -->
 
+## Large files
+
+<!-- Run `node .github/scripts/file-sizes.cjs`. For each file it lists, say why this PR doesn't split it, or write "None". -->
+
 ## Type of change
 
 - [ ] Bug fix (non-breaking change that fixes an issue)
