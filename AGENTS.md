@@ -128,3 +128,6 @@ npm run test:e2e
 - Keep PRs small and focused, and follow `.github/PULL_REQUEST_TEMPLATE.md`.
 - Make sure the backend and frontend checks pass for the areas you touched.
 - When a change affects the UI, take screenshots and attach them to the PR description.
+- Leave out of the description what GitHub already shows, so a push or a new PR in the stack doesn't mean editing it:
+  - A stacked PR names only the PR directly below it ("Stacked on #N"), never the whole stack.
+  - Don't state test totals or CI results. CI's checks and its test-results comment show them.
