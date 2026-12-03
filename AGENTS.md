@@ -16,9 +16,9 @@ AppTemplate is a new app built from a starter template. So far it only keeps eac
 - `infra`: Bicep templates for Azure (App Service, Azure SQL, Storage static website,
   monitoring). `preview.bicep` is a pull request's preview environment, and `preview-shared.bicep`
   the plan and SQL server every preview shares (deployed from the PR's base branch).
-- `.github/workflows/ci.yml`: build, test, CodeQL, E2E, PR what-if preview, deploy each PR to a
-  preview environment, and deploy to production on `main`. `preview-cleanup.yml` deletes a PR's
-  preview when it closes.
+- `.github/workflows/ci.yml`: build, test, CodeQL, E2E, PR what-if preview, PR file-size report, deploy
+  each PR to a preview environment, and deploy to production on `main`. `preview-cleanup.yml` deletes a
+  PR's preview when it closes.
 
 ## Validation commands
 
@@ -49,6 +49,12 @@ E2E (from `frontend/`; Playwright starts the backend and frontend itself):
 ```bash
 npx playwright install chromium --with-deps   # first time only
 npm run test:e2e
+```
+
+File sizes (from repo root, before pushing; it reports and never fails, see "Conventions"):
+
+```bash
+node .github/scripts/file-sizes.cjs
 ```
 
 ## Running locally
@@ -91,6 +97,15 @@ npm run test:e2e
   typescript-eslint rules plus the jsx-a11y, Vitest, Testing Library and Playwright plugins, with
   `--max-warnings 0`.
 - Add or update tests for new or changed behavior.
+- Keep files and classes small, each with one concern, by refactoring as you go and not when a reviewer asks.
+  - Split a file in the change that adds a second concern to it, or that takes a source file past 400 lines or a test
+    file past 600. These are when to split, not sizes to fill: most files should be well under them.
+  - Cut by concern, not by line count, so each piece has one reason to change and a name that says what it is. Split
+    a file's tests along the same lines.
+  - A file already over its threshold shouldn't grow. Move out the part your change touches first.
+  - `node .github/scripts/file-sizes.cjs` lists the files your branch touches that are over, and CI posts the same
+    list on the pull request. Nothing fails, so the list is yours to act on: split each file, or say in the pull
+    request why not.
 - The API's contract is committed as `backend/AppTemplate.Api.Tests/openapi.snapshot.json`, and a backend test fails
   when the OpenAPI document differs from it. When a change to the contract is intended, rewrite the snapshot with the
   command in the failure message and commit it, so the reviewer sees the change as a diff.
