@@ -6,73 +6,45 @@ that the template also has gets an answer to one question: does the template nee
 
 ## Answering the question
 
-Every pull request answers under "## App template" in its description, with one of:
+Answer when you write a pull request, before you open it. Compare the files the pull request changes with the
+shared parts below. If it changes any of them, decide whether a new app would want the change, and write the answer
+under "## App template" in the description:
 
-- A link to the template's pull request or issue that carries the change, such as `dylan-smith/AppTemplate#12`. Open
-  it when you open this pull request: a pull request when the change is ready to make there, an issue when it isn't.
-- "Not needed:" and a reason of a few words.
+- When the template needs it, open the template's pull request or issue and link it, such as
+  `dylan-smith/AppTemplate#12`: a pull request when the change is ready to make there, an issue when it isn't. Say in
+  it which pull request here it comes from.
+- When it doesn't, write "Not needed:" and a reason of a few words.
 
-The `App Template Considered` check (`.github/workflows/app-template.yml`) fails a pull request that changes a shared
-path, listed below, and leaves the answer out. It runs again when the description is edited. A pull request that
-changes nothing shared passes without an answer, and so do Dependabot's, since the template has a Dependabot of its
-own.
+A pull request that changes nothing shared says so the same way ("Not needed: nothing shared"). Dependabot's pull
+requests need no answer, since the template has a Dependabot of its own.
 
 In the template, the app is named after the template itself, so `AppTemplate` in a path or in code is the template's
 name there. Its `scaffold/` folder has no counterpart here. Carrying a change from the template into an app that
 already exists is not covered.
 
-## Shared paths
+## Shared parts
 
-The parts of this repo that came from the template and still correspond to it. The check reads this block: one
-pattern a line, where `*` matches within a folder, `**` matches across folders, and a line starting with `!` takes
-paths back out. Code that only this app has stays off the list. So do the preview's seed data,
-which is this app's own, the package lock, which follows `package.json`, and the database scripts, which are never
-edited once shipped. Add a path when the template gains its counterpart, and remove one when the two stop
-corresponding.
+The parts of this repo that came from the template and still correspond to it. Add a part when the template gains
+its counterpart, and remove one when the two stop corresponding.
 
-```text
-.devcontainer/**
-.editorconfig
-.gitignore
-.github/**
-!.github/scripts/preview-seed-data.json
-AGENTS.md
-CLAUDE.md
-CONTRIBUTING.md
-README.md
-SECURITY.md
-AppTemplate.slnx
-docs/agents/app-template.md
-backend/Directory.Build.props
-backend/AppTemplate.Database/*
-backend/AppTemplate.Api/*
-backend/AppTemplate.Api/Properties/**
-backend/AppTemplate.Api/Authentication/**
-backend/AppTemplate.Api/Data/**
-backend/AppTemplate.Api/Contracts/MeResponse.cs
-backend/AppTemplate.Api/Contracts/ProjectRequest.cs
-backend/AppTemplate.Api/Controllers/MeController.cs
-backend/AppTemplate.Api/Controllers/ProjectsController.cs
-backend/AppTemplate.Api/Models/Project.cs
-backend/AppTemplate.Api/Models/User.cs
-backend/AppTemplate.Api.Tests/*
-frontend/*
-!frontend/package-lock.json
-frontend/e2e/**
-frontend/src/*
-frontend/src/api/client.ts
-frontend/src/api/projects.ts
-frontend/src/auth/**
-frontend/src/pages/NotFoundPage.tsx
-frontend/src/pages/ProjectDetailPage.tsx
-frontend/src/pages/ProjectsPage.tsx
-frontend/src/pages/parseId.ts
-frontend/src/test/App.test.tsx
-frontend/src/test/ErrorBoundary.test.tsx
-frontend/src/test/auth.test.tsx
-frontend/src/test/config.test.ts
-frontend/src/test/googleSignIn.test.tsx
-frontend/src/test/setup.ts
-frontend/src/test/telemetry.test.ts
-infra/**
-```
+- **Workflows and scripts**: everything under `.github/`, except the preview's seed data
+  (`.github/scripts/preview-seed-data.json`), which is this app's own.
+- **Infrastructure**: everything under `infra/`.
+- **Agent and contributor docs**: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, `SECURITY.md` and this
+  doc. The conventions in `AGENTS.md` matter most: a rule learned here is a rule every new app needs.
+- **Lint, build and dev configuration**: `.editorconfig`, `.gitignore`, `.devcontainer/`, `AppTemplate.slnx`,
+  `backend/Directory.Build.props`, the project files, and the files directly in `frontend/` (ESLint, Prettier,
+  TypeScript, Vite and Playwright configuration, and `package.json`, though not its dependency updates).
+- **The Database CLI**: the code in `backend/AppTemplate.Database/`, though not the scripts in `Scripts/`.
+- **The API's shell and sign-in**: `Program.cs`, the app settings, `Authentication/` and `Data/` in
+  `backend/AppTemplate.Api/`.
+- **Users and projects in the API**: `MeController`, `ProjectsController`, `MeResponse`, `ProjectRequest`, `Project`
+  and `User`, with their tests and the test helpers in `backend/AppTemplate.Api.Tests/`.
+- **The frontend's shell and sign-in**: the files directly in `frontend/src/`, `frontend/src/auth/` and
+  `frontend/src/api/client.ts`.
+- **Projects in the frontend**: `api/projects.ts`, and `ProjectsPage`, `ProjectDetailPage`, `NotFoundPage` and
+  `parseId` in `pages/`, with their tests.
+- **E2E tests**: everything under `frontend/e2e/`.
+
+Code that only this app has is not shared. A shared file can still get a change that is: adding a feature of this
+app's own to the projects page changes a shared file, and the answer is "Not needed: this app only".

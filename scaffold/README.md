@@ -67,11 +67,11 @@ The app in this repository is the template: change it like any app, and CI build
 jobs that need Azure are skipped here by the `SCAFFOLD_TEMPLATE` repository variable; `New-App.ps1` removes
 that condition from a new app's workflows.
 
-Every app asks, in each of its pull requests, whether the template needs the same change, and a check fails one
-that changes a shared part without an answer (`docs/agents/app-template.md`, written for the app that gets it). The
-check is skipped here too, since the template has nothing to carry a change to. The files in `$TemplateRepoFiles`
-(`Common.ps1`) name this repository, and keep naming it when `Rename-App.ps1` gives the app its own name. When a
-file is added here, add it to the doc's shared paths if apps should carry their changes to it back.
+Every app asks, in each of its pull requests, whether the template needs the same change: its PR template has the
+line, its `AGENTS.md` tells agents to answer it, and `docs/agents/app-template.md`, written for the app that gets
+it, lists the parts the two share. A pull request here answers "Not needed: this is the template". The files in
+`$TemplateRepoFiles` (`Common.ps1`) name this repository, and keep naming it when `Rename-App.ps1` gives the app its
+own name. When a part is added here, add it to the doc's shared parts if apps should carry their changes to it back.
 
 `New-App.ps1` edits specific lines of the copy (parameter values, the tagline, the README's placeholders). If
 one of those lines changes here, the script stops with a message saying which, so update it to match.

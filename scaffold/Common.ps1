@@ -11,8 +11,6 @@ $script:Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 # too (docs/agents/app-template.md) keep the template's repository name when the app gets its own name and owner.
 $script:TemplateRepoFiles = @(
     '.github/PULL_REQUEST_TEMPLATE.md',
-    '.github/scripts/app-template-check.cjs',
-    '.github/scripts/app-template-check.test.cjs',
     'docs/agents/app-template.md'
 )
 

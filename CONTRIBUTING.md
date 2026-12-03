@@ -14,7 +14,6 @@ The `main` branch should be protected with the following rules:
   - **Backend Build & Test** — Backend build, format check and tests
   - **Frontend Build, Lint & Test** — Frontend type check, build, lint, format check and unit tests
   - **e2e-tests** — Playwright end-to-end tests
-  - **App Template Considered** — A pull request that changes a part shared with the app template says whether the template needs the change (see `docs/agents/app-template.md`)
 
 ## Getting Started
 

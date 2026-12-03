@@ -120,7 +120,7 @@ if (-not $resuming) {
     & "$PSScriptRoot/Rename-App.ps1" -Path $appRoot -To $Name
 
     # The template's own repository skips the jobs that need Azure; the new app runs them.
-    foreach ($workflow in 'ci.yml', 'preview-cleanup.yml', 'app-template.yml') {
+    foreach ($workflow in 'ci.yml', 'preview-cleanup.yml') {
         Edit-File (Join-Path $appRoot ".github/workflows/$workflow") " && vars.SCAFFOLD_TEMPLATE != 'true'" ''
     }
 

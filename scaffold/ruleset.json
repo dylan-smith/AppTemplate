@@ -24,7 +24,6 @@
         "do_not_enforce_on_create": true,
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
-          { "context": "App Template Considered", "integration_id": 15368 },
           { "context": "Backend Build & Test", "integration_id": 15368 },
           { "context": "CodeQL", "integration_id": 57789 },
           { "context": "e2e-tests", "integration_id": 15368 },
