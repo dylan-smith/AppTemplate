@@ -65,9 +65,25 @@ npm run test:e2e
 - Keep changes minimal and scoped to the requested task. Don't edit unrelated files for style.
 - Reuse existing patterns and naming in nearby files, and match the surrounding comment density.
 - Avoid new dependencies unless they're needed.
-- Keep logic in the backend where possible, and limit the frontend to UI and rendering. Parsing, validation,
-  business rules, naming rules and generating files belong in the API: the frontend sends what the user gave it and
-  shows what comes back.
+- Keep logic in the backend where possible, and limit the frontend to UI and rendering. Validation, business rules,
+  naming rules and generating files belong in the API.
+- Give API requests and responses typed values: a number is a JSON number, a date is `YYYY-MM-DD` and a fixed set
+  of choices is an enum, not text for the API to parse. The frontend turns what the user typed into those values, and
+  that is the only check it makes.
+- How a value is shown is rendering, so it's the frontend's: rounding, number formatting, and labels made from data
+  the API already returns. The API returns values unrounded and unformatted.
+- Give each request one home for its validation rules, attributes or a validator, never both. Either way a message
+  is in the API's own wording ("Project name is required.") and keyed by the field's JSON name (`name`), with its
+  path when it is nested.
+  - When every rule concerns a single field, use validation attributes on the request
+    (`backend/AppTemplate.Api/Contracts/ProjectRequest.cs`), each with an `ErrorMessage`. They are checked before
+    the controller runs, and the OpenAPI document shows them. A required number, date or enum must be nullable with
+    `[Required]`, or a missing one is read as its default.
+  - When a rule spans fields, needs the database or applies to a converted value, put all of the request's rules in a
+    validator class beside its entity, so they are reported together. Its `Validate` method returns the checked
+    values ready to store, or null after adding a message for every problem, and the controller then returns
+    `ValidationProblem(ModelState)`. The request's fields are all optional and have no attributes, so the validator
+    writes every message, and anything a rule needs from the database is passed in.
 - Formatting is enforced: `.editorconfig` + `dotnet format` for C#, Prettier + ESLint for the
   frontend. Line endings are LF.
 - Warnings fail the build. The backend uses `AnalysisLevel` `latest-recommended` with

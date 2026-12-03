@@ -50,13 +50,8 @@ public class ProjectsController(AppTemplateDbContext dbContext, ILogger<Projects
     [HttpPost]
     public async Task<ActionResult<Project>> Create([FromBody] ProjectRequest request)
     {
+        // The request's attributes have already turned away a blank name.
         var trimmedName = request.Name.Trim();
-
-        if (trimmedName.Length == 0)
-        {
-            ModelState.AddModelError(nameof(request.Name), "Project name is required.");
-            return ValidationProblem(ModelState);
-        }
 
         var duplicateName = await HasDuplicateNameAsync(trimmedName);
 
@@ -105,13 +100,8 @@ public class ProjectsController(AppTemplateDbContext dbContext, ILogger<Projects
             return NotFound();
         }
 
+        // The request's attributes have already turned away a blank name.
         var trimmedName = request.Name.Trim();
-
-        if (trimmedName.Length == 0)
-        {
-            ModelState.AddModelError(nameof(request.Name), "Project name is required.");
-            return ValidationProblem(ModelState);
-        }
 
         var duplicateName = await HasDuplicateNameAsync(trimmedName, id);
 
