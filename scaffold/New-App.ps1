@@ -120,12 +120,15 @@ if (-not $resuming) {
     & "$PSScriptRoot/Rename-App.ps1" -Path $appRoot -To $Name
 
     # The template's own repository skips the jobs that need Azure; the new app runs them.
-    foreach ($workflow in 'ci.yml', 'preview-cleanup.yml') {
+    foreach ($workflow in 'ci.yml', 'preview-cleanup.yml', 'app-template.yml') {
         Edit-File (Join-Path $appRoot ".github/workflows/$workflow") " && vars.SCAFFOLD_TEMPLATE != 'true'" ''
     }
 
     if ($Owner -ne $templateOwner) {
         foreach ($file in Get-ChildItem $appRoot -Recurse -File -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }) {
+            # The template's repository keeps its owner in the files that name it.
+            $relative = [System.IO.Path]::GetRelativePath($appRoot, $file.FullName).Replace('\', '/')
+            if ($TemplateRepoFiles -contains $relative) { continue }
             Edit-File $file.FullName $templateOwner $Owner -Optional
         }
     }

@@ -51,6 +51,12 @@ npx playwright install chromium --with-deps   # first time only
 npm run test:e2e
 ```
 
+CI scripts with tests beside them (from repo root):
+
+```bash
+node --test ".github/scripts/*.test.cjs"
+```
+
 ## Running locally
 
 - Backend: `cd backend/AppTemplate.Api && dotnet run` runs at `http://localhost:5269`. Development
@@ -128,3 +134,6 @@ npm run test:e2e
 - Keep PRs small and focused, and follow `.github/PULL_REQUEST_TEMPLATE.md`.
 - Make sure the backend and frontend checks pass for the areas you touched.
 - When a change affects the UI, take screenshots and attach them to the PR description.
+- Answer the PR template's "App template" line: does the template this app was built from need the same change? When
+  it does, open the template's issue or PR and link it; when it doesn't, write "Not needed:" and a reason of a few
+  words. A check fails a PR that changes a shared part without an answer. See `docs/agents/app-template.md`.

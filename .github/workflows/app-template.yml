@@ -1,0 +1,43 @@
+name: App Template
+
+# Asks every pull request that changes a part of the repo shared with the app template to say whether the
+# template needs the change too (see docs/agents/app-template.md). Separate from CI so that editing the
+# description, which is how the question gets answered, re-runs this check and nothing else.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+# A push and an edit close together each start a run; only the latest one's answer matters.
+concurrency:
+  group: app-template-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  app-template:
+    name: App Template Considered
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Test the check
+        run: node --test ".github/scripts/*.test.cjs"
+
+      # Dependabot can't answer, and the template gets the same updates from its own Dependabot.
+      - name: Check the pull request says whether the template needs the change
+        if: github.event.pull_request.user.login != 'dependabot[bot]' && vars.SCAFFOLD_TEMPLATE != 'true'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const run = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/app-template-check.cjs`);
+            await run({ github, context, core });
