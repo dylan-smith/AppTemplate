@@ -33,33 +33,23 @@ public static partial class ConnectionCheck
 
             return Connected;
         }
-        catch (SqlException ex) when (FindRejection(ex) is { } rejection)
+        catch (SqlException ex) when (FindRejection(ex) is { Success: true } rejection)
         {
-            Console.WriteLine($"{rejection.Server} {rejection.Address}");
+            Console.WriteLine($"{rejection.Groups["server"].Value} {rejection.Groups["address"].Value}");
 
             return TurnedAway;
         }
     }
 
-    /// <summary>
-    /// Reads the server and the address from the firewall's error, which names both: "Cannot open server 'name'
-    /// requested by the login. Client with IP address '1.2.3.4' is not allowed to access the server." Returns null
-    /// for a message that doesn't.
-    /// </summary>
-    public static (string Server, string Address)? ReadRejection(string message)
-    {
-        var rejection = Rejection().Match(message);
-
-        return rejection.Success ? (rejection.Groups["server"].Value, rejection.Groups["address"].Value) : null;
-    }
-
-    private static (string Server, string Address)? FindRejection(SqlException exception)
+    // The firewall's error names the server and the address: "Cannot open server 'name' requested by the login.
+    // Client with IP address '1.2.3.4' is not allowed to access the server."
+    private static Match? FindRejection(SqlException exception)
     {
         return exception.Errors
             .Cast<SqlError>()
             .Where(error => error.Number == AddressNotAllowed)
-            .Select(error => ReadRejection(error.Message))
-            .FirstOrDefault(rejection => rejection is not null);
+            .Select(error => Rejection().Match(error.Message))
+            .FirstOrDefault();
     }
 
     [GeneratedRegex(@"server '(?<server>[^']+)'.*IP address '(?<address>[0-9.]+)'", RegexOptions.CultureInvariant | RegexOptions.Singleline)]

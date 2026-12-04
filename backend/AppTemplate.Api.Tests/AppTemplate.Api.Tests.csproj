@@ -21,7 +21,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AppTemplate.Api\AppTemplate.Api.csproj" />
-    <ProjectReference Include="..\AppTemplate.Database\AppTemplate.Database.csproj" />
   </ItemGroup>
 
 </Project>

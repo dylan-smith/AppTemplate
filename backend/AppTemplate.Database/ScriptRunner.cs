@@ -13,7 +13,7 @@ public static class ScriptRunner
     /// </param>
     public static void Run(string path, string connectionString, IEnumerable<string> variables)
     {
-        var values = ReadVariables(variables);
+        var values = variables.Select(ReadVariable).ToDictionary(variable => variable.Name, variable => variable.Value);
 
         var result = DbUp.DeployChanges.To
             .SqlDatabase(connectionString)
@@ -28,14 +28,6 @@ public static class ScriptRunner
         {
             throw result.Error;
         }
-    }
-
-    /// <summary>
-    /// Reads variables given as name=value into their values by name.
-    /// </summary>
-    public static Dictionary<string, string> ReadVariables(IEnumerable<string> variables)
-    {
-        return variables.Select(ReadVariable).ToDictionary(variable => variable.Name, variable => variable.Value);
     }
 
     private static (string Name, string Value) ReadVariable(string variable)
