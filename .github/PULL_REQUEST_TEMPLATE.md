@@ -6,6 +6,14 @@
 
 <!-- Link the issue this PR addresses, e.g. "Closes #123" -->
 
+## App template
+
+<!-- Does the app template (dylan-smith/AppTemplate) need this change too? Link its PR or issue that carries the change (dylan-smith/AppTemplate#123), or write "Not needed:" and a reason of a few words. docs/agents/app-template.md lists the parts the two share. -->
+
+## Large files
+
+<!-- Run `node .github/scripts/file-sizes.cjs`. For each file it lists, say why this PR doesn't split it, or write "None". -->
+
 ## Type of change
 
 - [ ] Bug fix (non-breaking change that fixes an issue)
@@ -19,7 +27,6 @@
 - [ ] My code follows the project's coding style
 - [ ] I have performed a self-review of my code
 - [ ] I have added tests that prove my fix is effective or my feature works
-- [ ] All new and existing tests pass
-- [ ] Linting passes with no new warnings or errors
-- [ ] CI pipeline passes
+- [ ] I ran the tests for the areas I changed, and they pass
+- [ ] I ran the linters and formatters for the areas I changed, with no warnings or errors
 - [ ] I have updated documentation as needed

@@ -2,6 +2,7 @@ using System.Data.Common;
 using AppTemplate.Api.Authentication;
 using AppTemplate.Api.Data;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Scalar.AspNetCore;
@@ -45,7 +46,9 @@ if (!string.IsNullOrWhiteSpace(azureMonitorConnectionString))
 }
 
 builder.Services.AddAppTemplateAuthentication(builder.Configuration);
-builder.Services.AddControllers();
+// A message from a validation attribute is keyed by its field's JSON name (name).
+builder.Services.AddControllers(options =>
+    options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
 // No database check: the availability test pings /health, and touching SQL would stop the serverless database
 // from auto-pausing.
 builder.Services.AddHealthChecks();

@@ -16,9 +16,9 @@ AppTemplate is a new app built from a starter template. So far it only keeps eac
 - `infra`: Bicep templates for Azure (App Service, Azure SQL, Storage static website,
   monitoring). `preview.bicep` is a pull request's preview environment, and `preview-shared.bicep`
   the plan and SQL server every preview shares (deployed from the PR's base branch).
-- `.github/workflows/ci.yml`: build, test, CodeQL, E2E, PR what-if preview, deploy each PR to a
-  preview environment, and deploy to production on `main`. `preview-cleanup.yml` deletes a PR's
-  preview when it closes.
+- `.github/workflows/ci.yml`: build, test, CodeQL, E2E, PR what-if preview, PR file-size report, deploy
+  each PR to a preview environment, and deploy to production on `main`. `preview-cleanup.yml` deletes a
+  PR's preview when it closes.
 
 ## Validation commands
 
@@ -51,6 +51,12 @@ npx playwright install chromium --with-deps   # first time only
 npm run test:e2e
 ```
 
+File sizes (from repo root, before pushing; it reports and never fails, see "Conventions"):
+
+```bash
+node .github/scripts/file-sizes.cjs
+```
+
 ## Running locally
 
 - Backend: `cd backend/AppTemplate.Api && dotnet run` runs at `http://localhost:5269`. Development
@@ -65,9 +71,25 @@ npm run test:e2e
 - Keep changes minimal and scoped to the requested task. Don't edit unrelated files for style.
 - Reuse existing patterns and naming in nearby files, and match the surrounding comment density.
 - Avoid new dependencies unless they're needed.
-- Keep logic in the backend where possible, and limit the frontend to UI and rendering. Parsing, validation,
-  business rules, naming rules and generating files belong in the API: the frontend sends what the user gave it and
-  shows what comes back.
+- Keep logic in the backend where possible, and limit the frontend to UI and rendering. Validation, business rules,
+  naming rules and generating files belong in the API.
+- Give API requests and responses typed values: a number is a JSON number, a date is `YYYY-MM-DD` and a fixed set
+  of choices is an enum, not text for the API to parse. The frontend turns what the user typed into those values, and
+  that is the only check it makes.
+- How a value is shown is rendering, so it's the frontend's: rounding, number formatting, and labels made from data
+  the API already returns. The API returns values unrounded and unformatted.
+- Give each request one home for its validation rules, attributes or a validator, never both. Either way a message
+  is in the API's own wording ("Project name is required.") and keyed by the field's JSON name (`name`), with its
+  path when it is nested.
+  - When every rule concerns a single field, use validation attributes on the request
+    (`backend/AppTemplate.Api/Contracts/ProjectRequest.cs`), each with an `ErrorMessage`. They are checked before
+    the controller runs, and the OpenAPI document shows them. A required number, date or enum must be nullable with
+    `[Required]`, or a missing one is read as its default.
+  - When a rule spans fields, needs the database or applies to a converted value, put all of the request's rules in a
+    validator class beside its entity, so they are reported together. Its `Validate` method returns the checked
+    values ready to store, or null after adding a message for every problem, and the controller then returns
+    `ValidationProblem(ModelState)`. The request's fields are all optional and have no attributes, so the validator
+    writes every message, and anything a rule needs from the database is passed in.
 - Formatting is enforced: `.editorconfig` + `dotnet format` for C#, Prettier + ESLint for the
   frontend. Line endings are LF.
 - Warnings fail the build. The backend uses `AnalysisLevel` `latest-recommended` with
@@ -75,6 +97,18 @@ npm run test:e2e
   typescript-eslint rules plus the jsx-a11y, Vitest, Testing Library and Playwright plugins, with
   `--max-warnings 0`.
 - Add or update tests for new or changed behavior.
+- Keep files and classes small, each with one concern, by refactoring as you go and not when a reviewer asks.
+  - Split a file in the change that adds a second concern to it, or that takes a source file past 400 lines or a test
+    file past 600. These are when to split, not sizes to fill: most files should be well under them.
+  - Cut by concern, not by line count, so each piece has one reason to change and a name that says what it is. Split
+    a file's tests along the same lines.
+  - A file already over its threshold shouldn't grow. Move out the part your change touches first.
+  - `node .github/scripts/file-sizes.cjs` lists the files your branch touches that are over, and CI posts the same
+    list on the pull request. Nothing fails, so the list is yours to act on: split each file, or say in the pull
+    request why not.
+- The API's contract is committed as `backend/AppTemplate.Api.Tests/openapi.snapshot.json`, and a backend test fails
+  when the OpenAPI document differs from it. When a change to the contract is intended, rewrite the snapshot with the
+  command in the failure message and commit it, so the reviewer sees the change as a diff.
 
 ### Sign-in and data ownership
 
@@ -110,5 +144,17 @@ npm run test:e2e
 ## Pull requests
 
 - Keep PRs small and focused, and follow `.github/PULL_REQUEST_TEMPLATE.md`.
+- Open one or more PRs for each ticket, never one large PR that spans several tickets.
+- Base each PR on `main`, so that PRs can be worked on in parallel. Stack a PR on another only when it needs that
+  PR's changes, and then open it without waiting for that PR's review.
+- Split a ticket too large for one PR vertically: into smaller features that could each ship on their own, each with
+  its API and UI changes. Splitting it into an API PR and a UI PR is the last resort.
 - Make sure the backend and frontend checks pass for the areas you touched.
 - When a change affects the UI, take screenshots and attach them to the PR description.
+- Answer the PR template's "App template" line in every PR: does the template this app was built from need the same
+  change? Before opening the PR, compare the files it changes with the shared parts in `docs/agents/app-template.md`.
+  When the template needs the change, open the template's issue or PR and link it; when it doesn't, write "Not
+  needed:" and a reason of a few words. Nothing checks the answer, so don't leave the line empty.
+- Leave out of the description what GitHub already shows, so a push or a new PR in the stack doesn't mean editing it:
+  - A stacked PR names only the PR directly below it ("Stacked on #N"), never the whole stack.
+  - Don't state test totals or CI results. CI's checks and its test-results comment show them.

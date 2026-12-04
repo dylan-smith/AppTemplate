@@ -40,7 +40,7 @@ jobs:
 
       - name: Initialize CodeQL
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: github/codeql-action/init@v4.39.3
+        uses: github/codeql-action/init@v4.39.5
         with:
           languages: csharp
           build-mode: manual
@@ -89,7 +89,7 @@ jobs:
       # OpenAPI source generator's output (reported under obj/) from the SARIF before uploading it.
       - name: Perform CodeQL Analysis
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: github/codeql-action/analyze@v4.39.3
+        uses: github/codeql-action/analyze@v4.39.5
         with:
           category: "/language:csharp"
           upload: failure-only
@@ -105,7 +105,7 @@ jobs:
 
       - name: Upload CodeQL results
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: github/codeql-action/upload-sarif@v4.39.3
+        uses: github/codeql-action/upload-sarif@v4.39.5
         with:
           sarif_file: codeql-results/csharp.sarif
           category: "/language:csharp"
@@ -132,7 +132,7 @@ jobs:
 
       - name: Initialize CodeQL
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: github/codeql-action/init@v4.39.3
+        uses: github/codeql-action/init@v4.39.5
         with:
           languages: javascript-typescript
           build-mode: none
@@ -182,7 +182,7 @@ jobs:
 
       - name: Perform CodeQL Analysis
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: github/codeql-action/analyze@v4.39.3
+        uses: github/codeql-action/analyze@v4.39.5
         with:
           category: "/language:javascript-typescript"
 
@@ -276,6 +276,34 @@ jobs:
         with:
           script: |
             const run = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/test-results-comment.cjs`);
+            await run({ github, context });
+
+  # Lists the code files the PR touches that are over the size at which AGENTS.md says to split one. It reports
+  # and never fails on a file's size: the comment is a prompt for the author and the reviewer.
+  file-sizes:
+    name: File Sizes PR Comment
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # Serialize the find-then-create/update so overlapping runs on one PR can't both create a comment.
+    concurrency:
+      group: file-sizes-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # Full history, so the script can find where the PR left its base branch.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Create, update or delete PR comment
+        uses: actions/github-script@v9
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        with:
+          script: |
+            const run = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/file-sizes-comment.cjs`);
             await run({ github, context });
 
   infrastructure-what-if:
