@@ -26,11 +26,7 @@
         "properties": {
           "id": {
             "format": "int32",
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ]
+            "type": "integer"
           },
           "name": {
             "maxLength": 200,
@@ -156,7 +152,6 @@
             "required": true,
             "schema": {
               "format": "int32",
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer"
             }
           }
@@ -178,7 +173,6 @@
             "required": true,
             "schema": {
               "format": "int32",
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer"
             }
           }
@@ -217,7 +211,6 @@
             "required": true,
             "schema": {
               "format": "int32",
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer"
             }
           }
