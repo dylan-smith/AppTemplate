@@ -74,6 +74,9 @@ node .github/scripts/file-sizes.cjs
 - Keep changes minimal and scoped to the requested task. Don't edit unrelated files for style.
 - Reuse existing patterns and naming in nearby files, and match the surrounding comment density.
 - Avoid new dependencies unless they're needed.
+- Write scripts and long text to files and pass them by path, never through shell quoting: no `node -e`, `python -c`
+  or heredoc for a script longer than one line, and `--body-file` or `-F` for issue, PR and commit text longer than a
+  line or two.
 - Keep logic in the backend where possible, and limit the frontend to UI and rendering. Validation, business rules,
   naming rules and generating files belong in the API.
 - Give API requests and responses typed values: a number is a JSON number, a date is `YYYY-MM-DD` and a fixed set
@@ -166,3 +169,10 @@ node .github/scripts/file-sizes.cjs
 
 Tickets with no open blocker are implemented at the same time, one git worktree and one pull request each. How to set
 a worktree up, and how to cut and schedule tickets for it, is in `docs/agents/parallel-work.md`.
+
+## Agent skills
+
+### Models
+
+In Claude Code, a session starts on Fable (`.claude/settings.json`) and a subagent started to implement a ticket is
+the `implementer` agent, which runs on Opus (`.claude/agents/implementer.md`); a request that names a model wins.
