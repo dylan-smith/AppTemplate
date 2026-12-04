@@ -8,8 +8,8 @@ export async function waitForLoaded() {
   })
 }
 
-// Signs in before each test of the file that calls it, since the app only shows the sign-in page otherwise.
-// auth.test.tsx covers signing in and out.
+// Signs in before each test of the file that calls it, since the app only shows the sign-in page otherwise, and
+// signs out and resets the mocks after it. auth.test.tsx covers signing in and out.
 export function signInForEachTest() {
   beforeEach(() => {
     setSession({ token: 'test:Tester', name: 'Tester', provider: 'test' })
