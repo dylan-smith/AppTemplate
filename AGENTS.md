@@ -169,3 +169,10 @@ node .github/scripts/file-sizes.cjs
 
 Tickets with no open blocker are implemented at the same time, one git worktree and one pull request each. How to set
 a worktree up, and how to cut and schedule tickets for it, is in `docs/agents/parallel-work.md`.
+
+## Agent skills
+
+### Models
+
+In Claude Code, a session starts on Fable (`.claude/settings.json`) and a subagent started to implement a ticket is
+the `implementer` agent, which runs on Opus (`.claude/agents/implementer.md`); a request that names a model wins.
