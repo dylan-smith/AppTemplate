@@ -61,7 +61,7 @@ When the container is created it restores packages, installs the frontend depend
 
 - `dotnet run` for the API uses the SQL container by default (`UseInMemoryDatabase=false` and `ConnectionStrings__AppTemplate` are set as container environment variables). Set `UseInMemoryDatabase=true` to use the in-memory database instead.
 - The database lives in a named Docker volume, so data persists across container rebuilds. To apply new migrations, re-run `dotnet run --project backend/AppTemplate.Database -- "$ConnectionStrings__AppTemplate"`.
-- The E2E tests always run the API in-memory, because they delete existing projects. Playwright never reuses an API that is already running, so stop your dev API before running `npm run test:e2e`, or Playwright fails because port 5269 is taken.
+- The E2E tests always run the API in-memory, because they delete existing projects. Playwright never reuses an API that is already running, so stop your dev API before running `npm run test:e2e`, or Playwright fails because port 5269 is taken. To run them on other ports, set `E2E_API_PORT` and `E2E_WEB_PORT` (see `docs/agents/parallel-work.md`).
 - Sign in to `az`, `gh` and `claude` yourself inside the container. Claude Code's config is stored in a named volume, so you only need to sign in once.
 
 ## Common Tasks

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, sessionStorageEntry } from './fixtures'
+import { webUrl } from './urls'
 
 // These start signed out, unlike the other specs.
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -45,7 +46,7 @@ test('each user only sees their own projects', async ({ browser }) => {
         cookies: [],
         origins: [
           {
-            origin: 'http://localhost:4173',
+            origin: webUrl,
             localStorage: [sessionStorageEntry(name)],
           },
         ],
@@ -63,10 +64,8 @@ test('each user only sees their own projects', async ({ browser }) => {
     await alice.page.getByRole('button', { name: 'Create project' }).click()
     const link = alice.page.getByRole('link', { name: projectName })
     await expect(link).toBeVisible()
-    const projectUrl = new URL(
-      (await link.getAttribute('href')) ?? '',
-      'http://localhost:4173',
-    ).pathname
+    const projectUrl = new URL((await link.getAttribute('href')) ?? '', webUrl)
+      .pathname
 
     await bob.page.goto('/')
     await expect(bob.page.getByText('No projects yet.')).toBeVisible()

@@ -1,4 +1,5 @@
 import { test as base } from '@playwright/test'
+import { webUrl } from './urls'
 
 // The E2E backend has test sign-in turned on (see playwright.config.ts), so the tests sign in as a test user: pages
 // start with the user's session saved, as if they'd signed in before, and API calls send the user's token.
@@ -19,7 +20,7 @@ export const test = base.extend({
     cookies: [],
     origins: [
       {
-        origin: 'http://localhost:4173',
+        origin: webUrl,
         localStorage: [sessionStorageEntry(e2eUserName)],
       },
     ],

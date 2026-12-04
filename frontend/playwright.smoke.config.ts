@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { webUrl } from './e2e/urls'
 
 export default defineConfig({
   testDir: './e2e',
@@ -16,7 +17,7 @@ export default defineConfig({
       ]
     : 'list',
   use: {
-    baseURL: process.env.SMOKE_BASE_URL ?? 'http://localhost:4173',
+    baseURL: process.env.SMOKE_BASE_URL ?? webUrl,
     trace: 'on-first-retry',
   },
   projects: [
