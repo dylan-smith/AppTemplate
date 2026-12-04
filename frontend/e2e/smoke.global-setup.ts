@@ -5,6 +5,8 @@
 // Poll the API until it answers a signed-in request with the frontend's Origin (GET /api/me, which reads the
 // signed-in user from the database) with a 200 and a matching CORS header, then let the tests run.
 
+import { webUrl } from './urls'
+
 const POLL_INTERVAL_MS = 10_000
 // A request made while the app is starting waits for startup, which includes up to 90 seconds
 // of database connectivity checks, so each attempt gets a generous timeout of its own.
@@ -21,8 +23,7 @@ export default async function globalSetup() {
     return
   }
 
-  const origin = new URL(process.env.SMOKE_BASE_URL ?? 'http://localhost:4173')
-    .origin
+  const origin = new URL(process.env.SMOKE_BASE_URL ?? webUrl).origin
   const url = new URL('/api/me', apiUrl).toString()
   const authToken = process.env.SMOKE_AUTH_TOKEN ?? 'test:Smoke User'
   const timeoutOverride = process.env.SMOKE_READY_TIMEOUT_MS

@@ -1,8 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
-
-// The backend started by playwright.config.ts.
-const projectsApiUrl = 'http://localhost:5269/api/projects'
+import { projectsApiUrl } from './urls'
 
 // Creates a project from the list page and waits for it to appear.
 async function createProject(page: Page, name: string) {

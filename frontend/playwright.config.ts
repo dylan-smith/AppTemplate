@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { apiUrl, webPort, webUrl } from './e2e/urls'
 
 export default defineConfig({
   testDir: './e2e',
@@ -16,7 +17,7 @@ export default defineConfig({
       ]
     : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: webUrl,
     trace: 'on-first-retry',
   },
   projects: [
@@ -27,15 +28,20 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'dotnet run --project ../backend/AppTemplate.Api',
-      url: 'http://localhost:5269/health',
+      // Without the launch profile, whose URL would replace ASPNETCORE_URLS below.
+      command:
+        'dotnet run --project ../backend/AppTemplate.Api --no-launch-profile',
+      url: `${apiUrl}/health`,
       // Never reuse an API that is already running: it may use a real database, and the tests delete
-      // every project. If port 5269 is taken, Playwright fails instead.
+      // every project. If the API's port is taken, Playwright fails instead.
       reuseExistingServer: false,
       timeout: 120000,
       env: {
-        ASPNETCORE_URLS: 'http://localhost:5269',
+        ASPNETCORE_URLS: apiUrl,
         ASPNETCORE_ENVIRONMENT: 'Development',
+        // The API allows the origins in its app settings, which are the default ports. This puts the run's web
+        // server in the first place of that list, whatever its port.
+        Cors__AllowedOrigins__0: webUrl,
         // Always in-memory: the tests delete existing projects, so keep them away from a real database.
         UseInMemoryDatabase: 'true',
         // Development turns it on already; set here too since the tests depend on it (see e2e/fixtures.ts).
@@ -43,9 +49,9 @@ export default defineConfig({
       },
     },
     {
-      command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-      env: { VITE_ENABLE_TEST_SIGN_IN: 'true' },
-      url: 'http://localhost:4173',
+      command: `npm run build && npm run preview -- --port ${webPort} --strictPort`,
+      env: { VITE_ENABLE_TEST_SIGN_IN: 'true', VITE_API_BASE_URL: apiUrl },
+      url: webUrl,
       reuseExistingServer: !process.env.CI,
       timeout: 60000,
     },

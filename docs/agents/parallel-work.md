@@ -1,0 +1,70 @@
+# Parallel work
+
+Several tickets can be implemented at the same time on one machine, each by its own agent in its own git worktree.
+This doc says how to set a worktree up for a ticket, and how to cut and schedule tickets so that more than one can be
+in progress.
+
+## A worktree for a ticket
+
+One ticket gets one worktree, one branch and one pull request. The worktree is a checkout of its own, so builds and
+test runs in it don't touch another ticket's.
+
+1. **Create it** from an up-to-date `main`, on a branch named for the ticket: `git worktree add
+   .claude/worktrees/issue-<number> -b issue-<number> origin/main`. `.claude/worktrees/` is ignored by git. A
+   worktree your tool created for you serves as well. Base it on another ticket's branch only when the ticket needs
+   that branch's changes (see `AGENTS.md`, "Pull requests").
+2. **Install its dependencies.** A new worktree has no `node_modules` and no build output, since neither is in git.
+   Run `npm ci` in `frontend/` and `dotnet build` at the root, which restores first. Playwright's browsers are
+   installed once for the machine, not for each worktree.
+3. **Give it its own E2E ports.** Set both variables on every E2E run in a worktree, from the ticket's number:
+
+   | Variable       | Value                 | Default |
+   | -------------- | --------------------- | ------- |
+   | `E2E_API_PORT` | 20000 + ticket number | 5269    |
+   | `E2E_WEB_PORT` | 30000 + ticket number | 4173    |
+
+   For ticket 67, from `frontend/`:
+
+   ```bash
+   E2E_API_PORT=20067 E2E_WEB_PORT=30067 npm run test:e2e
+   ```
+
+   In PowerShell, set `$env:E2E_API_PORT` and `$env:E2E_WEB_PORT` first.
+
+   Each run then starts its own API, with its own in-memory database, and its own web server built to call that
+   API. `frontend/e2e/urls.ts` reads the two variables, and everything else takes its addresses from there, so a
+   spec or fixture never names a port. The defaults are for the main checkout and CI: a worktree that runs on them
+   fails when another run already has them, or reuses that run's web server and tests the wrong build.
+
+The other checks (`dotnet test`, `npm test`, lint, format and build) use no ports and need nothing set.
+
+When the pull request has merged, remove the worktree with `git worktree remove <path>`.
+
+## Cutting tickets for parallel work
+
+Two tickets can be in progress together only when neither needs the other's changes, and they merge without
+conflict only when they change different files. When breaking a spec into tickets:
+
+- **The first slice goes alone.** It lays the path through every layer: schema, API, screen and tests. Every later
+  ticket builds on it, so nothing else starts until it has merged.
+- **After it, cut tickets so they change different files where they can.** Prefer a ticket that adds files to one
+  that grows a file another ticket also changes. When several tickets would all change one large file, such as a
+  screen kept in a single component, split that file by concern first, in a ticket of its own, so the later tickets
+  each have their own file to change.
+- **List only the blockers a ticket truly needs.** A blocker is a ticket whose code this one can't be written
+  without. Coming later in the spec, or touching the same feature, doesn't make a ticket a blocker. Every blocker
+  listed without need is a ticket that waits when it could have started. Record blockers on the ticket, where the
+  issue tracker shows them.
+- **Say in a ticket which files it is expected to change**, when that is known, so that overlap between tickets
+  shows before work starts.
+
+Some work stays in order: slices of one screen that build on each other are blocked by each other, and that is
+correct.
+
+## Scheduling
+
+- Every ticket with no open blocker is implemented at the same time, one worktree and one pull request each, all
+  based on `main`.
+- When a ticket's last blocker merges, the ticket starts, from the new `main`.
+- When two tickets in progress turn out to change the same file, the one that merges second merges `main` into its
+  branch and resolves the conflict. That costs less than having run them in order.

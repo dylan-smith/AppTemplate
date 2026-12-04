@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { webUrl } from './e2e/urls'
 
 // Load generation against the deployed site (see e2e/load.spec.ts and the Generate Load workflow). Each
 // virtual user is a test that runs for the whole duration, so they all need their own worker.
@@ -22,7 +23,7 @@ export default defineConfig({
     timeout: 60_000,
   },
   use: {
-    baseURL: process.env.LOAD_BASE_URL ?? 'http://localhost:4173',
+    baseURL: process.env.LOAD_BASE_URL ?? webUrl,
     trace: 'off',
     // Without these, an action or wait has no limit of its own. A request the browser blocks (say, while a
     // deployment has the API paused) then never answers, and the visit waits forever instead of failing.

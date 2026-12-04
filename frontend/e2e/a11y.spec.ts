@@ -1,8 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect } from './fixtures'
-
-// The backend started by playwright.config.ts.
-const projectsApiUrl = 'http://localhost:5269/api/projects'
+import { projectsApiUrl } from './urls'
 
 test.describe('Accessibility', () => {
   test('main page has no detectable accessibility violations', async ({

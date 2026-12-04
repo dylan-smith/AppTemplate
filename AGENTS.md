@@ -51,6 +51,9 @@ npx playwright install chromium --with-deps   # first time only
 npm run test:e2e
 ```
 
+In a git worktree, give the E2E run its own ports (`E2E_API_PORT`, `E2E_WEB_PORT`), so it can run beside another
+checkout's. See `docs/agents/parallel-work.md`.
+
 File sizes (from repo root, before pushing; it reports and never fails, see "Conventions"):
 
 ```bash
@@ -158,3 +161,8 @@ node .github/scripts/file-sizes.cjs
 - Leave out of the description what GitHub already shows, so a push or a new PR in the stack doesn't mean editing it:
   - A stacked PR names only the PR directly below it ("Stacked on #N"), never the whole stack.
   - Don't state test totals or CI results. CI's checks and its test-results comment show them.
+
+## Parallel work
+
+Tickets with no open blocker are implemented at the same time, one git worktree and one pull request each. How to set
+a worktree up, and how to cut and schedule tickets for it, is in `docs/agents/parallel-work.md`.
