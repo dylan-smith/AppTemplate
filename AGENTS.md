@@ -74,6 +74,9 @@ node .github/scripts/file-sizes.cjs
 - Keep changes minimal and scoped to the requested task. Don't edit unrelated files for style.
 - Reuse existing patterns and naming in nearby files, and match the surrounding comment density.
 - Avoid new dependencies unless they're needed.
+- Write scripts and long text to files and pass them by path, never through shell quoting: no `node -e`, `python -c`
+  or heredoc for a script longer than one line, and `--body-file` or `-F` for issue, PR and commit text longer than a
+  line or two.
 - Keep logic in the backend where possible, and limit the frontend to UI and rendering. Validation, business rules,
   naming rules and generating files belong in the API.
 - Give API requests and responses typed values: a number is a JSON number, a date is `YYYY-MM-DD` and a fixed set
