@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Text.Json.Serialization;
 using AppTemplate.Api.Authentication;
 using AppTemplate.Api.Data;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
@@ -47,8 +48,15 @@ if (!string.IsNullOrWhiteSpace(azureMonitorConnectionString))
 
 builder.Services.AddAppTemplateAuthentication(builder.Configuration);
 // A message from a validation attribute is keyed by its field's JSON name (name).
-builder.Services.AddControllers(options =>
-    options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
+// A number is read from a JSON number only, not from text that holds one. The OpenAPI document is built from the
+// second set of options, so it says the same.
+builder.Services
+    .AddControllers(options =>
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 // No database check: the availability test pings /health, and touching SQL would stop the serverless database
 // from auto-pausing.
 builder.Services.AddHealthChecks();
