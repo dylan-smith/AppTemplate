@@ -353,9 +353,15 @@ The what-if identity is a user-assigned managed identity with a federated creden
 | `AZURE_SQL_CONNECTION_STRING` | SQL Server connection string used at runtime and for migrations (applied to the App Service by the Bicep deployment) |
 | `APPTEMPLATE_SERVICE_TOKEN` | Secret token (at least 32 characters) that signs in as the service user. The infrastructure deployment gives it to the API, and the production smoke tests and the Generate Load workflow send it. Store it in the `production` environment |
 | `SLACK_WEBHOOK_URL` | Optional. Slack incoming webhook URL that alerts post to. Without it, alerts only go to email and the Azure mobile app |
-| `CLAUDE_CODE_OAUTH_TOKEN` | Claude Code OAuth token (from `claude setup-token`) used by the CI failure and alert investigation workflows |
+| `CLAUDE_CODE_OAUTH_TOKEN` | Claude Code OAuth token (from `claude setup-token`) used by the CI failure investigation, alert investigation and PR branch update workflows |
 | `ALERT_INVESTIGATION_TOKEN` | Optional. Fine-grained personal access token for this repository only, with **Actions: Read and write**. The infrastructure deployment gives it to the Slack Logic App, which uses it to start the alert investigation workflow. Without it (or `SLACK_WEBHOOK_URL`), alerts aren't investigated |
-| `AUTOMERGE_TOKEN` | Personal access token with write access to contents and pull requests. The Dependabot workflows use it to comment, and the CI failure investigation workflow uses it to push fix branches and open PRs (so CI runs on them) |
+| `AUTOMERGE_TOKEN` | Personal access token with write access to contents, pull requests and workflows. The Dependabot workflows use it to comment, the CI failure investigation workflow uses it to push fix branches and open PRs (so CI runs on them), and the PR branch update workflow uses it to push `main` into PR branches, which GitHub refuses without the workflows permission when `main` changed a workflow file |
+
+### PR Branch Updates
+
+When `main` changes, `.github/workflows/update-pr-branches.yml` merges it into every open pull request that is based on `main` and doesn't have its latest commit, and pushes the merge, which starts CI on the PR as any push does. When the merge conflicts, Claude Code resolves the conflicts, runs the checks for what the merge touched and commits the merge. It's pushed only if the merge is committed, the branch still has all of its own commits, and no conflict markers are left. Otherwise the branch is left as it was, and the PR gets a comment asking for the conflicts to be resolved by hand.
+
+It skips fork PRs and Dependabot PRs (see `dependabot-rebase.yml`), and PRs stacked on another PR's branch, which aren't based on `main`. The push is never forced, so a commit pushed to the branch while the update ran isn't overwritten: that update fails, and the next change to `main` (or a manual run of the workflow) tries again.
 
 ### CI Failure Investigation
 

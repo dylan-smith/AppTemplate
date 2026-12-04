@@ -34,8 +34,8 @@ you paste. Skip any of them with Enter and run it again later. Until then the ap
 | Value | Without it |
 |-------|-----------|
 | `GOOGLE_CLIENT_ID` | Nobody can sign in to production (previews and local runs use test sign-in) |
-| `AUTOMERGE_TOKEN` | Dependabot pull requests wait for you to merge them |
-| `CLAUDE_CODE_OAUTH_TOKEN` | CI failures and alerts aren't investigated |
+| `AUTOMERGE_TOKEN` | Dependabot pull requests wait for you to merge them, and open pull requests aren't updated when `main` changes |
+| `CLAUDE_CODE_OAUTH_TOKEN` | CI failures and alerts aren't investigated, and a pull request that conflicts with `main` is left for you to resolve |
 | `SLACK_WEBHOOK_URL` | Alerts only go to email and the Azure mobile app |
 | `ALERT_INVESTIGATION_TOKEN` | Alerts aren't investigated |
 
