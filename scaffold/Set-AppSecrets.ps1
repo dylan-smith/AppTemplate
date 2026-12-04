@@ -7,8 +7,9 @@ Run it yourself in a terminal: it prompts for each value, hides the secret ones 
 them. Press Enter at any prompt to skip that value (or keep the one already set); run it again later for the rest.
 
   GOOGLE_CLIENT_ID           Turns on Google sign-in.
-  AUTOMERGE_TOKEN            Lets Dependabot pull requests merge themselves, and Claude open CI fix pull requests.
-  CLAUDE_CODE_OAUTH_TOKEN    Lets Claude investigate CI failures and alerts.
+  AUTOMERGE_TOKEN            Lets Dependabot pull requests merge themselves, Claude open CI fix pull requests, and
+                             open pull requests get main when it changes.
+  CLAUDE_CODE_OAUTH_TOKEN    Lets Claude investigate CI failures and alerts, and resolve merge conflicts with main.
   SLACK_WEBHOOK_URL          Posts alerts to a Slack channel.
   ALERT_INVESTIGATION_TOKEN  Lets an alert start Claude's investigation (needs the Slack webhook too).
 
@@ -75,7 +76,7 @@ $value = Read-Value 'Dependabot auto-merge and CI fix pull requests (AUTOMERGE_T
     -AlreadySet ($repositorySecrets -contains 'AUTOMERGE_TOKEN') -MustMatch '^(github_pat_|ghp_)' -Open $tokenPage -Instructions @(
     'Create a fine-grained personal access token:',
     "  Repository access: Only select repositories > $($app.Repo)",
-    '  Repository permissions: Contents: Read and write; Pull requests: Read and write',
+    '  Repository permissions: Contents: Read and write; Pull requests: Read and write; Workflows: Read and write',
     '  Note its expiry date: the workflows stop working when it expires.')
 if ($value) {
     # Workflows that Dependabot starts can only read Dependabot secrets, so it goes in both places.

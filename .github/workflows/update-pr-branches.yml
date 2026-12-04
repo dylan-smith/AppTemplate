@@ -1,0 +1,194 @@
+name: Update PR Branches
+
+# When main changes, merges it into every open pull request that is based on main, so a PR never waits for
+# someone to press "Update branch". A merge that conflicts is handed to Claude to resolve, and is only pushed
+# once the checks in check-merge-resolved.sh pass. If it can't be resolved, the PR gets a comment saying so and
+# its branch is left alone.
+#
+# Fork PRs are skipped (their branches can't be pushed to), as are Dependabot's, which dependabot-rebase.yml
+# keeps up to date. A PR stacked on another PR's branch isn't based on main, so it's left alone too.
+#
+# Claude runs with every tool and no permission prompts (--dangerously-skip-permissions), so it can build and
+# test its resolution. That's only safe because it only ever runs on branches in this repository.
+#
+# Requires these Actions secrets (Settings > Secrets > Actions):
+# - CLAUDE_CODE_OAUTH_TOKEN: from `claude setup-token`.
+# - AUTOMERGE_TOKEN: the PAT also used by the Dependabot workflows. Pushes made with GITHUB_TOKEN don't
+#   trigger workflows, so the merge needs it to get a CI run. It needs the Workflows permission as well as
+#   Contents, or GitHub refuses a merge that brings in a change main made to a workflow file.
+# Without AUTOMERGE_TOKEN nothing is updated, and without CLAUDE_CODE_OAUTH_TOKEN a merge that conflicts is
+# left for the PR's author.
+#
+# Uses claude-code-action's base action, because claude-code-action itself doesn't run on push events.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    name: List PRs behind main
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      prs: ${{ steps.list.outputs.prs }}
+    steps:
+      # Every branch's history, to tell which ones have main, but no file contents beyond the scripts
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github/scripts
+
+      # Secrets can't be read in a job's "if", so an empty list is what skips the update job
+      - name: List PRs behind main
+        id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          AUTOMERGE_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+        run: |
+          if [ -z "${AUTOMERGE_TOKEN}" ]; then
+            echo "::notice::The AUTOMERGE_TOKEN secret isn't set, so no PR branches were updated"
+            echo "prs=[]" >> "$GITHUB_OUTPUT"
+          else
+            bash .github/scripts/list-prs-behind-main.sh
+          fi
+
+  update:
+    name: 'Update PR #${{ matrix.pr.number }}'
+    needs: list
+    if: needs.list.outputs.prs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: ${{ fromJSON(needs.list.outputs.prs) }}
+    # A newer main makes an older update of the same PR stale. Nothing is pushed until the last step, so
+    # cancelling one partway through leaves the branch as it was.
+    concurrency:
+      group: update-pr-branch-${{ matrix.pr.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    timeout-minutes: 60
+    env:
+      BRANCH: ${{ matrix.pr.branch }}
+      # Claude's base action sets Node.js up again, at this version
+      NODE_VERSION: '24'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.pr.branch }}
+          fetch-depth: 0
+          token: ${{ secrets.AUTOMERGE_TOKEN }}
+
+      - name: Set git identity
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # The branch's own copies may be older than main's, missing, or part of the conflict
+      - name: Take the scripts from main
+        run: |
+          mkdir "$RUNNER_TEMP/scripts"
+          for script in merge-main-into-branch check-merge-resolved; do
+            git show "origin/main:.github/scripts/$script.sh" > "$RUNNER_TEMP/scripts/$script.sh"
+          done
+
+      - name: Merge main
+        id: merge
+        run: bash "$RUNNER_TEMP/scripts/merge-main-into-branch.sh"
+
+      - name: Check Claude's token
+        id: claude
+        if: steps.merge.outputs.result == 'conflicts'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "${CLAUDE_CODE_OAUTH_TOKEN}" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The CLAUDE_CODE_OAUTH_TOKEN secret isn't set, so the conflicts were left for the PR's author"
+          fi
+
+      - name: Setup .NET
+        if: steps.claude.outputs.ready == 'true'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Node.js
+        if: steps.claude.outputs.ready == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Resolve conflicts with Claude
+        id: resolve
+        if: steps.claude.outputs.ready == 'true'
+        uses: anthropics/claude-code-action/base-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: --dangerously-skip-permissions --max-turns 100
+          prompt: |
+            `main` is being merged into the branch of pull request #${{ matrix.pr.number }} in
+            ${{ github.repository }}, and the merge has conflicts. The working directory is that branch with
+            the merge in progress (`git merge origin/main`). Resolve the conflicts and commit the merge.
+
+            Follow AGENTS.md. The `gh` CLI is authenticated for this repository.
+
+            1. See what conflicts with `git status` and `git diff`. Work out what each side meant to do
+               before you resolve anything: `gh pr view ${{ matrix.pr.number }}` and
+               `git log --oneline HEAD..origin/main` say what the pull request and `main` each changed.
+            2. Resolve every conflict so that both changes survive: `main`'s changes stay as `main` made
+               them, and the pull request still does what it set out to do on top of them. Never drop one
+               side to make a conflict go away.
+            3. Fix what the merge broke outside the conflicted lines too, such as a call to something
+               `main` renamed. If both sides added a database script with the same number in
+               `backend/AppTemplate.Database/Scripts/`, renumber the pull request's, never `main`'s. If the
+               API contract changed on both sides, rewrite `openapi.snapshot.json` with the command in the
+               failing test's message rather than merging it by hand.
+            4. Run the AGENTS.md validation commands for every area the merge touched (not E2E) and make
+               sure they pass.
+            5. Stage your resolutions and finish with `git commit --no-edit`, which keeps git's merge
+               message. Make no other commits, and never rebase, reset, amend or push: a later step pushes
+               the merge once it has checked it.
+
+            Change only what the merge needs. If you can't resolve a conflict with confidence that both
+            changes still work, stop without committing and say why: the pull request's author will resolve
+            it by hand.
+
+      - name: Check the merge is resolved
+        if: steps.claude.outputs.ready == 'true'
+        env:
+          BEFORE_SHA: ${{ steps.merge.outputs.before }}
+          CONFLICTED_FILES: ${{ steps.merge.outputs.conflicted }}
+        run: bash "$RUNNER_TEMP/scripts/check-merge-resolved.sh"
+
+      # Not forced, so it fails rather than overwrite a commit pushed to the branch since the checkout
+      - name: Push
+        id: push
+        if: steps.merge.outputs.result == 'merged' || steps.claude.outputs.ready == 'true'
+        run: git push origin "HEAD:refs/heads/$BRANCH"
+
+      # Only when Claude ran and its merge wasn't pushed. Not when the push is what failed: the merge was
+      # resolved then, and the branch had moved
+      - name: Comment that the conflicts need resolving by hand
+        if: failure() && steps.resolve.outcome != 'skipped' && steps.push.outcome == 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ matrix.pr.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "$PR_NUMBER" --body "\`main\` changed and conflicts with this branch, and the conflicts couldn't be resolved automatically ([run]($RUN_URL)). Merge \`main\` into the branch and resolve them by hand."

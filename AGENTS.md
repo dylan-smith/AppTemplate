@@ -160,6 +160,8 @@ node .github/scripts/file-sizes.cjs
   PR's changes, and then open it without waiting for that PR's review.
 - Split a ticket too large for one PR vertically: into smaller features that could each ship on their own, each with
   its API and UI changes. Splitting it into an API PR and a UI PR is the last resort.
+- When `main` changes, `update-pr-branches.yml` merges it into each open PR based on `main` and pushes the merge, so
+  pull a PR's branch before you add to it.
 - Make sure the backend and frontend checks pass for the areas you touched.
 - When a change affects the UI, take screenshots and attach them to the PR description.
 - Answer the PR template's "App template" line in every PR: does the template this app was built from need the same
