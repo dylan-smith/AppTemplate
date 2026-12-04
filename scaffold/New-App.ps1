@@ -218,6 +218,17 @@ try {
     foreach ($label in @{ name = 'dependencies'; color = '0366d6' }, @{ name = 'frontend'; color = '1d76db' }, @{ name = 'backend'; color = '5319e7' }) {
         gh label create $label.name --repo $app.Repo --color $label.color --force | Out-Null
     }
+    # The triage labels in docs/agents/triage-labels.md. wontfix is one of GitHub's own, given again in case it's gone.
+    $triageLabels = @(
+        @{ name = 'needs-triage'; color = 'FBCA04'; description = 'Maintainer needs to evaluate this issue' },
+        @{ name = 'needs-info'; color = 'D876E3'; description = 'Waiting on reporter for more information' },
+        @{ name = 'ready-for-agent'; color = '0E8A16'; description = 'Fully specified, ready for an AFK agent' },
+        @{ name = 'ready-for-human'; color = '1D76DB'; description = 'Requires human implementation' },
+        @{ name = 'wontfix'; color = 'ffffff'; description = 'This will not be worked on' }
+    )
+    foreach ($label in $triageLabels) {
+        gh label create $label.name --repo $app.Repo --color $label.color --description $label.description --force | Out-Null
+    }
 
     # Only main can use an environment, so a pull request can't reach its secrets or its deploy identity.
     foreach ($environment in 'production', 'alert-investigation') {
