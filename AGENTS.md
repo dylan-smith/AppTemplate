@@ -145,6 +145,11 @@ node .github/scripts/file-sizes.cjs
 - The templates don't manage identities, role assignments or database users. Production's are set
   up manually (see README). Preview web apps' database users are created by the `deploy-preview`
   job (`.github/scripts/preview-db-user.sql`), so don't add manual steps for them.
+- The SQL servers only let in addresses inside Azure, and GitHub runs some jobs on runners outside
+  it. A workflow step that connects to a database from the runner must come between
+  `.github/scripts/sql-firewall.sh open` and `close`, as the migrations do, and should run its SQL
+  with the Database CLI (`--run-script`) rather than `sqlcmd` or `azure/sql-action`, which can't
+  sign in on those runners (see the README's "Database Access From Deployments" section).
 - Pushes to `main` deploy to production, so treat changes to `ci.yml` and `infra/` with care.
 
 ## Pull requests
