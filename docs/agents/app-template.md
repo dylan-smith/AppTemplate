@@ -27,16 +27,17 @@ already exists is not covered.
 The parts of this repo that came from the template and still correspond to it. Add a part when the template gains
 its counterpart, and remove one when the two stop corresponding.
 
-- **Workflows and scripts**: everything under `.github/`, except the preview's seed data
-  (`.github/scripts/preview-seed-data.json`), which is this app's own.
+- **Workflows and scripts**: in `.github/`, the workflows, the issue and pull request templates, the CodeQL and
+  Dependabot configuration, and the `.sh`, `.cjs` and `.sql` scripts in `scripts/`.
 - **Infrastructure**: everything under `infra/`.
 - **Agent and contributor docs**: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, `SECURITY.md` and
   everything under `docs/agents/`, this doc included. The conventions in `AGENTS.md` matter most: a rule learned here
   is a rule every new app needs.
 - **Lint, build and dev configuration**: `.editorconfig`, `.gitignore`, `.devcontainer/`, `AppTemplate.slnx`,
-  `backend/Directory.Build.props`, the project files, and the files directly in `frontend/` (ESLint, Prettier,
-  TypeScript, Vite and Playwright configuration, and `package.json`, though not its dependency updates).
-- **The Database CLI**: the code in `backend/AppTemplate.Database/`, though not the scripts in `Scripts/`.
+  `backend/Directory.Build.props`, the project files, and in `frontend/` the ESLint, Prettier, TypeScript, Vite and
+  Playwright configuration, `index.html`, `.gitignore` and the scripts in `package.json`.
+- **The Database CLI**: the C# files and the project file in `backend/AppTemplate.Database/`, and the two scripts
+  that create the users and projects tables (`Scripts/0001` and `Scripts/0002`).
 - **The API's shell and sign-in**: `Program.cs`, the app settings, `Authentication/` and `Data/` in
   `backend/AppTemplate.Api/`.
 - **Users and projects in the API**: `MeController`, `ProjectsController`, `MeResponse`, `ProjectRequest`, `Project`
@@ -46,7 +47,10 @@ its counterpart, and remove one when the two stop corresponding.
   `mockFetch.ts` in `frontend/src/test/`.
 - **Projects in the frontend**: `api/projects.ts`, and `ProjectsPage`, `ProjectDetailPage`, `NotFoundPage` and
   `parseId` in `pages/`, with their tests.
-- **E2E tests**: everything under `frontend/e2e/`.
+- **E2E tests**: in `frontend/e2e/`, the specs `a11y.spec.ts`, `auth.spec.ts`, `load.spec.ts`, `projects.spec.ts` and
+  `smoke.spec.ts`, and what they run on: `fixtures.ts`, `urls.ts`, `load.global-teardown.ts` and
+  `smoke.global-setup.ts`.
 
-Code that only this app has is not shared. A shared file can still get a change that is: adding a feature of this
-app's own to the projects page changes a shared file, and the answer is "Not needed: this app only".
+Anything not listed here is not shared, so code that only this app has needs no entry. A shared file can still get a
+change that isn't shared: adding a feature of this app's own to the projects page changes a shared file, and the
+answer is "Not needed: this app only".
