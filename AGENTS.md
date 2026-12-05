@@ -11,7 +11,7 @@ AppTemplate is a new app built from a starter template. So far it only keeps eac
   OpenAPI is served at `/openapi/v1.json` and Scalar at `/scalar` in every environment.
 - `backend/AppTemplate.Database`: DbUp console app that runs the SQL migrations in `Scripts/`.
 - `backend/AppTemplate.Api.Tests`: xUnit backend tests.
-- `frontend`: React 19 + TypeScript + Material UI (Vite). Unit tests use Vitest in `src/test`,
+- `frontend`: React 19 + TypeScript + Material UI (Vite). Vitest tests are in `src/test`,
   and Playwright E2E tests are in `e2e`.
 - `infra`: Bicep templates for Azure (App Service, Azure SQL, Storage static website,
   monitoring). `preview.bicep` is a pull request's preview environment, and `preview-shared.bicep`
@@ -102,7 +102,8 @@ node .github/scripts/file-sizes.cjs
   `TreatWarningsAsErrors` (`backend/Directory.Build.props`). Frontend ESLint uses type-checked
   typescript-eslint rules plus the jsx-a11y, Vitest, Testing Library and Playwright plugins, with
   `--max-warnings 0`.
-- Add or update tests for new or changed behavior.
+- Add or update tests for new or changed behavior, each at the lowest layer that can show it, and no test that
+  repeats another. `docs/agents/testing.md` says which layer a test belongs in.
 - Keep files and classes small, each with one concern, by refactoring as you go and not when a reviewer asks.
   - Split a file in the change that adds a second concern to it, or that takes a source file past 400 lines or a test
     file past 600. These are when to split, not sizes to fill: most files should be well under them.
@@ -188,6 +189,11 @@ Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `
 
 Tickets with no open blocker are implemented at the same time, one git worktree and one pull request each. How to set
 a worktree up, and how to cut and schedule tickets for it, is in `docs/agents/parallel-work.md`.
+
+### Testing
+
+Each behaviour is tested once, at the lowest of six layers that can show it: unit, API, route, SQL Server, E2E and
+smoke. What each layer is for, and how to keep the number of tests down, is in `docs/agents/testing.md`.
 
 ### Models
 
