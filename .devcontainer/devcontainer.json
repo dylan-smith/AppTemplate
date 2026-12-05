@@ -17,6 +17,7 @@
   "containerEnv": {
     "UseInMemoryDatabase": "false",
     "ConnectionStrings__AppTemplate": "Server=localhost,1433;Database=AppTemplate;User Id=sa;Password=AppTemplate_Dev_P@ssw0rd;TrustServerCertificate=True",
+    "SqlTests__ConnectionString": "Server=localhost,1433;Database=master;User Id=sa;Password=AppTemplate_Dev_P@ssw0rd;TrustServerCertificate=True",
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",

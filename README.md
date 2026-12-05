@@ -73,6 +73,10 @@ cd backend/AppTemplate.Api.Tests
 dotnet test
 ```
 
+Docker must be running: the SQL Server tests (`SqlServerTests.cs`) start a SQL Server container for the run. In the
+dev container, which has no Docker, they use its SQL Server instead, through `SqlTests__ConnectionString`, with a
+database of their own (`AppTemplateTests`).
+
 ### Linting the Frontend
 
 ```bash
