@@ -287,10 +287,11 @@ Before the first deployment with the domain (Azure checks it then, and the deplo
 
 | Type | Name | Target | Proxy status |
 |------|------|--------|--------------|
-| CNAME | `asverify.apptemplate` | `asverify.apptemplateweb.blob.core.windows.net` | DNS only |
+| CNAME | `asverify.apptemplate` | `asverify.apptemplateweb.<zone>.web.core.windows.net` | DNS only |
 | CNAME | `apptemplate` | `apptemplateweb.<zone>.web.core.windows.net` | Proxied |
 
 - Keep the `asverify` record, since every deployment sends the domain again.
+- A root domain (`example.com`) works too, although Microsoft's documentation says a storage account doesn't take one: name the records `asverify` and `@`. Cloudflare flattens the CNAME on the root, and Azure checks the domain through `asverify.example.com`. A storage account takes one custom domain, so send `www` to the root with a proxied `www` CNAME and a redirect rule (**Rules → Redirect Rules**).
 - Under **Rules → Configuration Rules**, add a rule for hostname `apptemplate.example.com` that sets **SSL** to **Full**. The storage account's certificate is for `*.web.core.windows.net`, so **Full (strict)** fails, and **Flexible** connects over HTTP, which the storage account refuses.
 - Turn on **SSL/TLS → Edge Certificates → Always Use HTTPS**, since Google sign-in needs HTTPS.
 - In the Google Cloud console, add `https://apptemplate.example.com` to the OAuth client's **Authorized JavaScript origins**, or Google sign-in won't load there.
