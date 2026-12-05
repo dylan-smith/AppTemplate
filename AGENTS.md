@@ -24,7 +24,7 @@ AppTemplate is a new app built from a starter template. So far it only keeps eac
 
 Run the checks for every area you change. These match CI.
 
-Backend (from repo root):
+Backend (from repo root; `dotnet test` needs Docker running, for the SQL Server tests' container):
 
 ```bash
 dotnet restore

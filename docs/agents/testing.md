@@ -24,8 +24,11 @@ survives refactoring.
 | E2E        | Journeys through the real API and frontend, accessibility, what only a browser shows   | Playwright in `frontend/e2e`                                                            | About one journey for each feature, and one axe scan for each new state  |
 | Smoke      | That a deployment works                                                                | `smoke.spec.ts`, against a pull request's preview and against production                | Two. A feature doesn't add one                                          |
 
-The SQL Server layer isn't built yet. Until it is, the smoke test on a pull request's preview is the only check
-on real SQL Server.
+The SQL Server tests are in `SqlServerTests.cs`, and run with the rest of `dotnet test`. `SqlServerFixture.cs` starts
+one SQL Server container for the run, which needs Docker, runs the DbUp scripts on it, and starts the API on it. In
+the dev container, which has SQL Server but no Docker, `SqlTests__ConnectionString` points the fixture at that server
+instead, and it uses a database of its own, `AppTemplateTests`. Every other API test runs on the in-memory database,
+whatever the environment says.
 
 ## Which layer for a change
 

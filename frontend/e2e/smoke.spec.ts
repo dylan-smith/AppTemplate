@@ -23,6 +23,9 @@ test('smoke: app loads and asks the user to sign in', async ({ page }) => {
   ).toBeVisible()
 })
 
+// Saving, reloading and deleting a project proves that the deployed API reaches its database and can write to it.
+// Whether the database scripts and the API's model agree is checked earlier, by the backend's SQL Server tests
+// (SqlServerTests.cs).
 test('smoke: can create, open, and delete a project', async ({ page }) => {
   const projectName = `Smoke Test ${Date.now()}`
   await signIn(page)

@@ -11,6 +11,7 @@
     <PackageReference Include="coverlet.collector" Version="10.1.1" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="Testcontainers.MsSql" Version="4.17.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
@@ -21,6 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AppTemplate.Api\AppTemplate.Api.csproj" />
+    <!-- For DbUpRunner. Both projects have a top-level Program, so the database's is reached through an alias. -->
+    <ProjectReference Include="..\AppTemplate.Database\AppTemplate.Database.csproj" Aliases="Database" />
   </ItemGroup>
 
 </Project>
