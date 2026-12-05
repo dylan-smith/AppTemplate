@@ -61,6 +61,21 @@ public class ProjectsApiTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task Delete_RemovesTheProject()
+    {
+        using var client = TestApi.SignInAsNewUser(webFactory);
+        var id = await CreateProjectAsync(client);
+        await CreateProjectAsync(client, "Other");
+
+        var response = await client.DeleteAsync($"/api/projects/{id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/projects/{id}")).StatusCode);
+        var projects = await GetJsonAsync(client, "/api/projects");
+        Assert.Equal(["Other"], projects.AsArray().Select(project => (string?)project!["name"]));
+    }
+
+    [Fact]
     public async Task GetUpdateAndDelete_ReturnNotFound_ForAProjectThatDoesNotExist()
     {
         using var client = TestApi.SignInAsNewUser(webFactory);
