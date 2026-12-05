@@ -53,7 +53,7 @@ See the [README](README.md) for more details.
 
 - Keep changes focused — one feature or fix per pull request.
 - Follow existing code style and conventions.
-- Write or update tests for any new or changed functionality.
+- Write or update tests for any new or changed functionality. [docs/agents/testing.md](docs/agents/testing.md) says which kind of test to write.
 
 ### Backend
 
