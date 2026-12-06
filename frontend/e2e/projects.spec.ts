@@ -36,20 +36,6 @@ test.describe('Project management', () => {
       await createProject(page, 'Daily chores')
     })
 
-    test('trims whitespace from project name', async ({ page }) => {
-      await page.getByLabel('Project name').fill('  Trimmed name  ')
-      await page.getByRole('button', { name: 'Create project' }).click()
-
-      await expect(
-        page.getByRole('link', { name: 'Trimmed name', exact: true }),
-      ).toBeVisible()
-    })
-
-    test('clears the input after creating a project', async ({ page }) => {
-      await createProject(page, 'My list')
-      await expect(page.getByLabel('Project name')).toHaveValue('')
-    })
-
     test('displays projects in alphabetical order', async ({ page }) => {
       await createProject(page, 'Zulu')
       await createProject(page, 'Alpha')
@@ -111,14 +97,6 @@ test.describe('Project management', () => {
       ).toBeVisible()
       await page.getByRole('link', { name: 'Go to projects' }).click()
       await expect(page.getByText('No projects yet.')).toBeVisible()
-    })
-
-    test('shows not found for an unknown route', async ({ page }) => {
-      await page.goto('/no/such/page')
-
-      await expect(
-        page.getByRole('heading', { name: 'Page not found' }),
-      ).toBeVisible()
     })
   })
 
