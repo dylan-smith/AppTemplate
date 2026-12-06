@@ -52,19 +52,17 @@ describe('project page', () => {
     })
   })
 
-  it.each(['abc', '0', '-1', '1.5'])(
-    'shows the not found page for the id %j without calling the API',
-    (id) => {
-      mockFetch(async () => jsonResponse({}))
+  // What counts as an id is in parseId.test.ts.
+  it('shows the not found page for an id that is not one, without calling the API', () => {
+    mockFetch(async () => jsonResponse({}))
 
-      renderAt(`/projects/${id}`)
+    renderAt('/projects/abc')
 
-      expect(
-        screen.getByRole('heading', { name: 'Page not found' }),
-      ).toBeInTheDocument()
-      expect(fetch).not.toHaveBeenCalled()
-    },
-  )
+    expect(
+      screen.getByRole('heading', { name: 'Page not found' }),
+    ).toBeInTheDocument()
+    expect(fetch).not.toHaveBeenCalled()
+  })
 
   it('shows error message when the API is unreachable', async () => {
     mockFetch(unreachable)
