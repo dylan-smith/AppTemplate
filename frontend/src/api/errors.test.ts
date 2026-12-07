@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, describeFetchError, unreachableMessage } from './api'
+import { ApiError, describeFetchError, unreachableMessage } from './errors'
 
 describe('describeFetchError', () => {
   it.each([
