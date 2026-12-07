@@ -18,8 +18,8 @@ import {
   createProject,
   describeFetchError,
   listProjects,
-} from '../api/projects'
-import type { Project } from '../api/projects'
+} from './api'
+import type { Project } from './api'
 import { trackEvent, trackException } from '../telemetry'
 
 function ProjectsPage() {

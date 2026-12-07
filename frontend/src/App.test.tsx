@@ -2,12 +2,12 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useBlocker } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { trackPageView } from '../telemetry'
-import { jsonResponse, mockFetch } from './mockFetch'
-import { signInForEachTest, waitForLoaded } from './projectFixtures'
-import { renderAt } from './renderAt'
+import { trackPageView } from './telemetry'
+import { jsonResponse, mockFetch } from './test/mockFetch'
+import { signInForEachTest, waitForLoaded } from './test/projectFixtures'
+import { renderAt } from './test/renderAt'
 
-vi.mock('../telemetry', () => ({
+vi.mock('./telemetry', () => ({
   trackEvent: vi.fn(),
   trackException: vi.fn(),
   trackPageView: vi.fn(),

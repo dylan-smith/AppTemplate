@@ -17,7 +17,7 @@ function threshold(file) {
   if (!/^backend\/.*\.cs$|^frontend\/.*\.tsx?$/.test(file)) {
     return null;
   }
-  const isTest = /^backend\/[^/]*\.Tests\/|^frontend\/(e2e|src\/test)\/|\.(test|spec)\.tsx?$/.test(file);
+  const isTest = /^backend\/[^/]*\.Tests\/|^frontend\/(e2e|src\/test)\/|\/fixtures\.ts$|\.(test|spec)\.tsx?$/.test(file);
   return isTest ? TEST_THRESHOLD : SOURCE_THRESHOLD;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseId } from '../pages/parseId'
+import { parseId } from './parseId'
 
 describe('parseId', () => {
   it.each([

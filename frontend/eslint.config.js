@@ -38,7 +38,11 @@ export default defineConfig([
     extends: [jsxA11y.flatConfigs.strict],
   },
   {
-    files: ['src/test/**/*.{ts,tsx}'],
+    files: [
+      'src/test/**/*.{ts,tsx}',
+      'src/**/*.test.{ts,tsx}',
+      'src/**/fixtures.ts',
+    ],
     extends: [vitest.configs.recommended, testingLibrary.configs['flat/react']],
     rules: {
       // fetch mocks are async to return a Promise like fetch does, whether or not they await anything.

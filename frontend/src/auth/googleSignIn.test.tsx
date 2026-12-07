@@ -1,8 +1,8 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadGoogleIdentity } from '../auth/google'
-import { getSession, setSession } from '../auth/session'
-import SignInPage from '../auth/SignInPage'
+import { loadGoogleIdentity } from './google'
+import { getSession, setSession } from './session'
+import SignInPage from './SignInPage'
 
 vi.mock('../config', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../config')>()),
@@ -11,8 +11,8 @@ vi.mock('../config', async (importOriginal) => ({
 }))
 
 // Stands in for Google's script, which can't load in tests.
-vi.mock('../auth/google', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../auth/google')>()),
+vi.mock('./google', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./google')>()),
   loadGoogleIdentity: vi.fn(),
 }))
 

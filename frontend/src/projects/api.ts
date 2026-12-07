@@ -1,5 +1,5 @@
 import { apiBaseUrl } from '../config'
-import { apiFetch } from './client'
+import { apiFetch } from '../api/client'
 
 export type Project = {
   id: number

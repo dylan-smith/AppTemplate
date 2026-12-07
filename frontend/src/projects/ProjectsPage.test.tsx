@@ -7,9 +7,9 @@ import {
   mockFetch,
   unreachable,
   unreachableMessage,
-} from './mockFetch'
-import { signInForEachTest, waitForLoaded } from './projectFixtures'
-import { renderAt } from './renderAt'
+} from '../test/mockFetch'
+import { signInForEachTest, waitForLoaded } from '../test/projectFixtures'
+import { renderAt } from '../test/renderAt'
 
 vi.mock('../telemetry', () => ({
   trackEvent: vi.fn(),
