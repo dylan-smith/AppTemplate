@@ -43,7 +43,7 @@ its counterpart, and remove one when the two stop corresponding.
 - **Users and projects in the API**: `MeController`, `ProjectsController`, `MeResponse`, `ProjectRequest`, `Project`
   and `User`, with their tests and the test helpers in `backend/AppTemplate.Api.Tests/`.
 - **The frontend's shell and sign-in**: the files directly in `frontend/src/` (the routes are in `routes.tsx`),
-  `frontend/src/auth/` and `frontend/src/api/client.ts`, with their tests and the test helpers `renderAt.tsx`,
+  `frontend/src/auth/` and `frontend/src/api/`, with their tests and the test helpers `renderAt.tsx`,
   `mockFetch.ts` and `projectFixtures.ts` in `frontend/src/test/`.
 - **Projects in the frontend**: `frontend/src/projects/`.
 - **E2E tests**: in `frontend/e2e/`, the specs `a11y.spec.ts`, `auth.spec.ts`, `load.spec.ts`, `projects.spec.ts` and
