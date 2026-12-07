@@ -55,7 +55,6 @@ var slowApiName = 'AppTemplate slow API'
 var slowPageLoadsName = 'AppTemplate slow page loads'
 var failureAnomaliesName = 'Failure Anomalies - ${last(split(appInsightsId, '/'))}'
 var resourceHealthName = 'AppTemplate resource health'
-var serviceHealthName = 'AppTemplate service health'
 
 // Slack-formatted links for the "What to do" steps.
 var portalResource = 'https://portal.azure.com/#resource'
@@ -72,7 +71,6 @@ var troubleshootLink = '<${portalResource}${appServiceId}/troubleshoot|Diagnose 
 var appServiceLink = '<${portalResource}${appServiceId}/overview|App Service>'
 var queryPerformanceLink = '<${portalResource}${sqlDatabaseId}/queryPerformanceInsight|Query Performance Insight>'
 var resourceHealthLinks = 'resource health for the <${portalResource}${appServiceId}/resourceHealth|App Service>, <${portalResource}${sqlDatabaseId}/resourceHealth|SQL database> and <${portalResource}${storageAccountId}/resourceHealth|Storage account>'
-var serviceHealthLink = '<https://portal.azure.com/#view/Microsoft_Azure_Health/AzureHealthBrowseBlade/~/serviceIssues|Service Health>'
 var azureStatusLink = '<https://azure.status.microsoft/status|Azure status>'
 var healthEndpointLink = '<${apiUrl}/health|/health>'
 
@@ -101,11 +99,6 @@ var alertSteps = union(
       'Azure caused this, so there\'s usually nothing to fix on our side. Check ${resourceHealthLinks} to see which one and Azure\'s explanation.'
       'Check the *Overview* tab of the ${workbookLink} to see whether users are affected, and ${azureStatusLink} for a wider outage.'
       'Wait for the resolved message. If the resource stays unavailable for a long time, open a support request from its resource health page.'
-    ]
-    '${serviceHealthName}': [
-      'Read the incident or maintenance notice, and its updates, in ${serviceHealthLink}.'
-      'Check the *Overview* tab of the ${workbookLink} to see whether AppTemplate is actually affected. Often it isn\'t.'
-      'There\'s nothing to fix on our side; follow the notice until Azure resolves it.'
     ]
   }
 )
@@ -364,7 +357,7 @@ resource slackNotifier 'Microsoft.Logic/workflows@2019-05-01' = if (slackEnabled
                 }
                 inputs: measuredLine
               }
-              // Resource Health and Service Health alerts carry Azure's own description of the problem.
+              // Resource Health alerts carry Azure's own description of the problem.
               Azure_says_line: {
                 type: 'Compose'
                 runAfter: {
@@ -814,63 +807,6 @@ resource resourceHealth 'Microsoft.Insights/activityLogAlerts@2020-10-01' = {
         {
           field: 'properties.cause'
           equals: 'PlatformInitiated'
-        }
-      ]
-    }
-    actions: {
-      actionGroups: [
-        {
-          actionGroupId: actionGroup.id
-        }
-      ]
-    }
-  }
-}
-
-// Service Health events are subscription-wide, so filter to the services and regions AppTemplate uses.
-resource serviceHealth 'Microsoft.Insights/activityLogAlerts@2020-10-01' = {
-  name: serviceHealthName
-  location: 'global'
-  properties: {
-    description: 'Azure reported an incident or planned maintenance affecting a service or region AppTemplate uses.'
-    enabled: true
-    scopes: [subscription().id]
-    condition: {
-      allOf: [
-        {
-          field: 'category'
-          equals: 'ServiceHealth'
-        }
-        {
-          anyOf: [
-            {
-              field: 'properties.incidentType'
-              equals: 'Incident'
-            }
-            {
-              field: 'properties.incidentType'
-              equals: 'Maintenance'
-            }
-          ]
-        }
-        {
-          field: 'properties.impactedServices[*].ServiceName'
-          containsAny: [
-            'App Service'
-            'App Service (Linux)'
-            'SQL Database'
-            'Storage'
-            'Application Insights'
-            'Azure Monitor'
-          ]
-        }
-        {
-          field: 'properties.impactedServices[*].ImpactedRegions[*].RegionName'
-          containsAny: [
-            'West US'
-            'West US 3'
-            'Global'
-          ]
         }
       ]
     }

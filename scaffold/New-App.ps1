@@ -141,9 +141,6 @@ if (-not $resuming) {
     foreach ($file in 'main.bicepparam', 'preview.bicepparam', 'preview-shared.bicepparam') {
         Set-BicepParam (Join-Path $appRoot "infra/$file") 'location' $Location
     }
-    if ($Location -ne 'westus3') {
-        Write-Warning "The service health alert in infra/modules/alerts.bicep and the README still name West US 3; change them to match $Location."
-    }
 
     if ($Tagline) {
         foreach ($file in 'frontend/index.html', 'frontend/src/App.tsx', 'frontend/src/App.test.tsx') {
