@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 async function loadApiBaseUrl() {
   vi.resetModules()
-  return (await import('../config')).apiBaseUrl
+  return (await import('./config')).apiBaseUrl
 }
 
 afterEach(() => {

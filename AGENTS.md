@@ -11,8 +11,8 @@ AppTemplate is a new app built from a starter template. So far it only keeps eac
   OpenAPI is served at `/openapi/v1.json` and Scalar at `/scalar` in every environment.
 - `backend/AppTemplate.Database`: DbUp console app that runs the SQL migrations in `Scripts/`.
 - `backend/AppTemplate.Api.Tests`: xUnit backend tests.
-- `frontend`: React 19 + TypeScript + Material UI (Vite). Vitest tests are in `src/test`,
-  and Playwright E2E tests are in `e2e`.
+- `frontend`: React 19 + TypeScript + Material UI (Vite). Vitest tests are in `src`, beside the code
+  they cover, and Playwright E2E tests are in `e2e`.
 - `infra`: Bicep templates for Azure (App Service, Azure SQL, Storage static website,
   monitoring). `preview.bicep` is a pull request's preview environment, and `preview-shared.bicep`
   the plan and SQL server every preview shares (deployed from the PR's base branch).
@@ -116,6 +116,17 @@ node .github/scripts/file-sizes.cjs
   - `node .github/scripts/file-sizes.cjs` lists the files your branch touches that are over, and CI posts the same
     list on the pull request. Nothing fails, so the list is yours to act on: split each file, or say in the pull
     request why not.
+- Group the frontend's source by feature, never by kind of file.
+  - A folder in `frontend/src/` is named for what its code is about, in the glossary's term (`projects/`), and
+    holds all of it: pages, components, logic, its `api.ts`, its tests and their `fixtures.ts`. Don't add
+    `components/`, `hooks/`, `utils/`, `shared/` or `common/`.
+  - A test sits beside the file it covers, and a test of a behaviour sits in the feature it exercises. `src/test/`
+    holds only the helpers that every feature's tests use.
+  - The files directly in `src/` are the shell: the routes that put the features together, and what every feature
+    uses. Code that only some features share goes in a small folder named for its concern, as `auth/` is.
+  - Imports between features go one way: a feature that builds on another may import from it, never the reverse.
+    The routes put one feature's section on another's page, as `ProjectDetailPage` takes its sections as children.
+  - A feature folder stays flat until it has a second concern, and then splits by concern, not by kind.
 - The API's contract is committed as `backend/AppTemplate.Api.Tests/openapi.snapshot.json`, and a backend test fails
   when the OpenAPI document differs from it. When a change to the contract is intended, rewrite the snapshot with the
   command in the failure message and commit it, so the reviewer sees the change as a diff.

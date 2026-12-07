@@ -5,7 +5,7 @@ import {
   trackEvent,
   trackException,
   trackPageView,
-} from '../telemetry'
+} from './telemetry'
 
 type TelemetryItem = { tags?: Record<string, string> }
 
@@ -21,7 +21,7 @@ const sdk = vi.hoisted(() => ({
 
 const config = vi.hoisted(() => ({ apiBaseUrl: 'http://localhost:5269' }))
 
-vi.mock('../config', () => ({
+vi.mock('./config', () => ({
   get apiBaseUrl() {
     return config.apiBaseUrl
   },

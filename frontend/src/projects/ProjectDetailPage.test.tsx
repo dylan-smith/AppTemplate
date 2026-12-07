@@ -7,9 +7,10 @@ import {
   mockFetch,
   unreachable,
   unreachableMessage,
-} from './mockFetch'
-import { signInForEachTest } from './projectFixtures'
-import { renderAt } from './renderAt'
+} from '../test/mockFetch'
+import { signInForEachTest } from '../test/projectFixtures'
+import { renderAt } from '../test/renderAt'
+import ProjectDetailPage from './ProjectDetailPage'
 
 vi.mock('../telemetry', () => ({
   trackEvent: vi.fn(),
@@ -172,5 +173,33 @@ describe('project page', () => {
       expect(screen.getByText('Unable to delete project.')).toBeInTheDocument()
     })
     expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+  })
+
+  it('shows what the route puts below the project, and takes a changed project back', async () => {
+    const user = userEvent.setup()
+    mockFetch(async () => jsonResponse({ id: 7, name: 'Website Redesign' }))
+
+    renderAt('/projects/7', [
+      {
+        path: 'projects/:id',
+        element: (
+          <ProjectDetailPage>
+            {(project, onProjectChange) => (
+              <button
+                type="button"
+                onClick={() => onProjectChange({ ...project, name: 'Renamed' })}
+              >
+                Rename {project.name}
+              </button>
+            )}
+          </ProjectDetailPage>
+        ),
+      },
+    ])
+    await user.click(
+      await screen.findByRole('button', { name: 'Rename Website Redesign' }),
+    )
+
+    expect(screen.getByRole('heading', { name: 'Renamed' })).toBeInTheDocument()
   })
 })

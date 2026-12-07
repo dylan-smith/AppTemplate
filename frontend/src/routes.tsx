@@ -1,9 +1,9 @@
 import type { RouteObject } from 'react-router'
 import App from './App'
 import { ErrorFallback } from './ErrorBoundary'
-import ProjectDetailPage from './pages/ProjectDetailPage'
-import ProjectsPage from './pages/ProjectsPage'
-import NotFoundPage from './pages/NotFoundPage'
+import ProjectDetailPage from './projects/ProjectDetailPage'
+import ProjectsPage from './projects/ProjectsPage'
+import NotFoundPage from './NotFoundPage'
 
 // The app's pages, rendered inside App's layout. Used by the browser router in main.tsx and the tests' memory router.
 export const routes = [

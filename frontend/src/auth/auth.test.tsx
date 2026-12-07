@@ -1,10 +1,10 @@
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sessionFromGoogleCredential } from '../auth/google'
-import { getSession, sessionStorageKey, setSession } from '../auth/session'
-import { jsonResponse } from './mockFetch'
-import { renderAt } from './renderAt'
+import { sessionFromGoogleCredential } from './google'
+import { getSession, sessionStorageKey, setSession } from './session'
+import { jsonResponse } from '../test/mockFetch'
+import { renderAt } from '../test/renderAt'
 
 vi.mock('../telemetry', () => ({
   trackEvent: vi.fn(),

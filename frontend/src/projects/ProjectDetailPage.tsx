@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { SubmitEvent } from 'react'
+import type { ReactNode, SubmitEvent } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -15,13 +15,26 @@ import {
   describeFetchError,
   getProject,
   updateProject,
-} from '../api/projects'
-import type { Project } from '../api/projects'
+} from './api'
+import type { Project } from './api'
 import { trackEvent, trackException } from '../telemetry'
-import NotFoundPage from './NotFoundPage'
-import { parseId } from './parseId'
+import NotFoundPage from '../NotFoundPage'
+import { parseId } from '../parseId'
 
-function ProjectDetail({ id }: { id: number }) {
+// What the route shows on the page below the project's own section. It gets the loaded project, and onProjectChange
+// takes the project back after changing it.
+type ProjectSections = (
+  project: Project,
+  onProjectChange: (project: Project) => void,
+) => ReactNode
+
+function ProjectDetail({
+  id,
+  children,
+}: {
+  id: number
+  children?: ProjectSections
+}) {
   const navigate = useNavigate()
   const [project, setProject] = useState<Project | null>(null)
   const [notFound, setNotFound] = useState(false)
@@ -173,17 +186,23 @@ function ProjectDetail({ id }: { id: number }) {
           </Paper>
         )
       )}
+
+      {project && children?.(project, setProject)}
     </Stack>
   )
 }
 
-function ProjectDetailPage() {
+function ProjectDetailPage({ children }: { children?: ProjectSections }) {
   const id = parseId(useParams().id)
   if (id === null) {
     return <NotFoundPage />
   }
   // Keyed by id so going back or forward between two projects starts each one with fresh state.
-  return <ProjectDetail key={id} id={id} />
+  return (
+    <ProjectDetail key={id} id={id}>
+      {children}
+    </ProjectDetail>
+  )
 }
 
 export default ProjectDetailPage
