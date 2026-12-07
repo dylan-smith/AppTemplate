@@ -9,10 +9,13 @@ in progress.
 One ticket gets one worktree, one branch and one pull request. The worktree is a checkout of its own, so builds and
 test runs in it don't touch another ticket's.
 
-1. **Create it** from an up-to-date `main`, on a branch named for the ticket: `git worktree add
-   .claude/worktrees/issue-<number> -b issue-<number> origin/main`. `.claude/worktrees/` is ignored by git. A
-   worktree your tool created for you serves as well. Base it on another ticket's branch only when the ticket needs
-   that branch's changes (see `AGENTS.md`, "Pull requests").
+1. **Create it** from the latest `main`, on a branch named for the ticket. Fetch first, because the clone's
+   `origin/main` is only as new as its last fetch: `git fetch origin main`, then `git worktree add
+   .claude/worktrees/issue-<number> -b issue-<number> origin/main`. `.claude/worktrees/` is ignored by git. Base it
+   on another ticket's branch only when the ticket needs that branch's changes (see `AGENTS.md`, "Pull requests").
+
+   A worktree your tool created for you serves as well, but nothing fetched before it was made, so bring it up to
+   date before any work: `git fetch origin main`, then `git merge --ff-only origin/main`.
 2. **Install its dependencies.** A new worktree has no `node_modules` and no build output, since neither is in git.
    Run `npm ci` in `frontend/` and `dotnet build` at the root, which restores first. Playwright's browsers are
    installed once for the machine, not for each worktree.
