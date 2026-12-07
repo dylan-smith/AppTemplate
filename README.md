@@ -368,7 +368,7 @@ When `main` changes, `.github/workflows/update-pr-branches.yml` merges it into e
 
 It skips fork PRs and Dependabot PRs (see `dependabot-rebase.yml`), and PRs stacked on another PR's branch, which aren't based on `main`. The push is never forced, so a commit pushed to the branch while the update ran isn't overwritten: that update fails, and the next change to `main` (or a manual run of the workflow) tries again.
 
-The update on opening uses the `pull_request_target` trigger, which GitHub blocks on public repositories by default: a blocked run fails at startup without running a job. A repository admin has to allow the trigger in the repository's Actions settings, and until then only a change to `main` updates pull requests.
+The update on opening uses the `pull_request_target` trigger, which GitHub blocks on public repositories by default: a blocked run fails at startup without running a job. So the repository needs an Actions policy (**Settings > Actions > Policies**) that targets `.github/workflows/update-pr-branches.yml` and allows `pull_request_target`, along with `push` and `workflow_dispatch`. Without one, only a change to `main` updates pull requests.
 
 ### CI Failure Investigation
 

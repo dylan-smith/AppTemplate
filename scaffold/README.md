@@ -59,6 +59,7 @@ Deletes the app's Azure resources for good, including the database and its backu
 | `Common.ps1` | Functions and derived names shared by the scripts |
 | `create-db-users.cs` | Creates the production database users |
 | `ruleset.json` | The branch rules applied to `main` |
+| `actions-policy.json` | The Actions policy that lets `update-pr-branches.yml` run on `pull_request_target` |
 | `whatif-role.json` | The custom role for the pull request what-if identity |
 
 ## Changing the template

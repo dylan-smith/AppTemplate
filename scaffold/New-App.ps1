@@ -240,6 +240,13 @@ try {
         }
     }
 
+    # GitHub blocks pull_request_target on a public repository until a policy allows it, and update-pr-branches.yml
+    # needs it to update a pull request when it opens. The policy covers that workflow alone.
+    $actionsPolicies = gh api "repos/$($app.Repo)/actions/policies" | ConvertFrom-Json
+    if (@($actionsPolicies.policies | ForEach-Object name) -notcontains 'pull_request_trigger') {
+        gh api --method POST "repos/$($app.Repo)/actions/policies" --input "$PSScriptRoot/actions-policy.json" --silent
+    }
+
     # -----------------------------------------------------------------------------------------------------------
     Write-Step 'Creating the Azure resource groups and identities'
     $groupId = "/subscriptions/$subscriptionId/resourceGroups/$($app.ResourceGroup)"

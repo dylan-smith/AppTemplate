@@ -22,8 +22,9 @@ name: Update PR Branches
 # check out or run a PR's code in a job that check doesn't guard.
 #
 # GitHub blocks pull_request_target on public repositories by default, and a blocked run fails at startup
-# with no jobs. An admin has to allow the trigger in the repository's Actions settings before a PR is updated
-# when it opens. Until then only a push to main updates PRs.
+# with no jobs. So the repository needs an Actions policy (Settings > Actions > Policies) that targets this
+# file and allows the event, along with push and workflow_dispatch. Without one, only a push to main updates
+# PRs.
 #
 # Requires these Actions secrets (Settings > Secrets > Actions):
 # - CLAUDE_CODE_OAUTH_TOKEN: from `claude setup-token`.
