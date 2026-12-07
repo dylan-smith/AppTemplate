@@ -48,7 +48,17 @@ whatever the environment says.
 - **Something only a real browser shows** (history, the prompt on closing a tab, a phone-sized screen): E2E.
 
 Logic is easier to unit test when it is a plain function in a file of its own, apart from the component or
-controller that calls it. Name a unit test file after the file it tests.
+controller that calls it.
+
+## Naming a test file
+
+A test file's name starts with the name of the file it tests, so the two sort together.
+
+- A unit test is named for its module: `parseId.test.ts` tests `parseId.ts`.
+- A route test is named for the page or section it renders: `ProjectsPage.test.tsx`. When a screen's tests are
+  split, each file adds the behaviour it covers, such as `ProjectDetailPage.rename.test.tsx`.
+- The components and hooks a screen is built from sit in its folder and have no test file of their own. The
+  screen's route tests cover them.
 
 ## Keeping the number down
 
