@@ -13,13 +13,9 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router'
-import {
-  ApiError,
-  createProject,
-  describeFetchError,
-  listProjects,
-} from './api'
+import { createProject, listProjects } from './api'
 import type { Project } from './api'
+import { ApiError, describeFetchError } from '../api/errors'
 import { trackEvent, trackException } from '../telemetry'
 
 function ProjectsPage() {

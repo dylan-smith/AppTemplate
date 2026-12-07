@@ -9,14 +9,9 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { Link, useNavigate, useParams } from 'react-router'
-import {
-  ApiError,
-  deleteProject,
-  describeFetchError,
-  getProject,
-  updateProject,
-} from './api'
+import { deleteProject, getProject, updateProject } from './api'
 import type { Project } from './api'
+import { ApiError, describeFetchError } from '../api/errors'
 import { trackEvent, trackException } from '../telemetry'
 import NotFoundPage from '../NotFoundPage'
 import { parseId } from '../parseId'
