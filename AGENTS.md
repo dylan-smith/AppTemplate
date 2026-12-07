@@ -24,6 +24,9 @@ AppTemplate is a new app built from a starter template. So far it only keeps eac
 
 Run the checks for every area you change. These match CI.
 
+Run each check command unpiped, so that its exit code is the check's own. Through `| tail` or `| grep` a failed check
+exits with the pipe's code and looks like a pass. To keep the output short, send it to a file and read the end of it.
+
 Backend (from repo root; `dotnet test` needs Docker running, for the SQL Server tests' container):
 
 ```bash
