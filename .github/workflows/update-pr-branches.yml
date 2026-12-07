@@ -5,11 +5,26 @@ name: Update PR Branches
 # once the checks in check-merge-resolved.sh pass. If it can't be resolved, the PR gets a comment saying so and
 # its branch is left alone.
 #
+# A PR that is opened or reopened gets the same, alone: its branch may have started from an old main, and
+# the next push to main could be a long way off. The merge this pushes is a `synchronize` event on the PR,
+# which isn't one of the types below, so it never starts this workflow again.
+#
 # Fork PRs are skipped (their branches can't be pushed to), as are Dependabot's, which dependabot-rebase.yml
 # keeps up to date. A PR stacked on another PR's branch isn't based on main, so it's left alone too.
 #
 # Claude runs with every tool and no permission prompts (--dangerously-skip-permissions), so it can build and
 # test its resolution. That's only safe because it only ever runs on branches in this repository.
+#
+# The PR trigger is pull_request_target, not pull_request, for two reasons. It runs main's copy of this file,
+# as a push to main does, so a PR can't change what runs with the secrets. And it runs for a PR that conflicts
+# with main, which pull_request doesn't, since there is no merge commit to run on. It gives a fork's PR the
+# secrets as well, so the fork check in list-prs-behind-main.sh is what keeps the update job from one: never
+# check out or run a PR's code in a job that check doesn't guard.
+#
+# GitHub blocks pull_request_target on public repositories by default, and a blocked run fails at startup
+# with no jobs. So the repository needs an Actions policy (Settings > Actions > Policies) that targets this
+# file and allows the event, along with push and workflow_dispatch. Without one, only a push to main updates
+# PRs.
 #
 # Requires these Actions secrets (Settings > Secrets > Actions):
 # - CLAUDE_CODE_OAUTH_TOKEN: from `claude setup-token`.
@@ -23,6 +38,9 @@ name: Update PR Branches
 
 on:
   push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, reopened]
     branches: [main]
   workflow_dispatch:
 
@@ -53,6 +71,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           AUTOMERGE_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+          # Only the PR that was opened or reopened. Empty for a push to main or a manual run, which look at
+          # every open PR
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           if [ -z "${AUTOMERGE_TOKEN}" ]; then
             echo "::notice::The AUTOMERGE_TOKEN secret isn't set, so no PR branches were updated"
@@ -70,8 +91,8 @@ jobs:
       fail-fast: false
       matrix:
         pr: ${{ fromJSON(needs.list.outputs.prs) }}
-    # A newer main makes an older update of the same PR stale. Nothing is pushed until the last step, so
-    # cancelling one partway through leaves the branch as it was.
+    # A newer main, or the PR being reopened, makes an older update of the same PR stale. Nothing is pushed
+    # until the last step, so cancelling one partway through leaves the branch as it was.
     concurrency:
       group: update-pr-branch-${{ matrix.pr.number }}
       cancel-in-progress: true
@@ -191,4 +212,4 @@ jobs:
           PR_NUMBER: ${{ matrix.pr.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh pr comment "$PR_NUMBER" --body "\`main\` changed and conflicts with this branch, and the conflicts couldn't be resolved automatically ([run]($RUN_URL)). Merge \`main\` into the branch and resolve them by hand."
+          gh pr comment "$PR_NUMBER" --body "\`main\` conflicts with this branch, and the conflicts couldn't be resolved automatically ([run]($RUN_URL)). Merge \`main\` into the branch and resolve them by hand."

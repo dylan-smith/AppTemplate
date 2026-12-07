@@ -364,9 +364,11 @@ The what-if identity is a user-assigned managed identity with a federated creden
 
 ### PR Branch Updates
 
-When `main` changes, `.github/workflows/update-pr-branches.yml` merges it into every open pull request that is based on `main` and doesn't have its latest commit, and pushes the merge, which starts CI on the PR as any push does. When the merge conflicts, Claude Code resolves the conflicts, runs the checks for what the merge touched and commits the merge. It's pushed only if the merge is committed, the branch still has all of its own commits, and no conflict markers are left. Otherwise the branch is left as it was, and the PR gets a comment asking for the conflicts to be resolved by hand.
+When `main` changes, `.github/workflows/update-pr-branches.yml` merges it into every open pull request that is based on `main` and doesn't have its latest commit, and pushes the merge, which starts CI on the PR as any push does. It does the same for a single pull request when that one is opened or reopened, so one whose branch started from an old `main` doesn't wait for the next change. When the merge conflicts, Claude Code resolves the conflicts, runs the checks for what the merge touched and commits the merge. It's pushed only if the merge is committed, the branch still has all of its own commits, and no conflict markers are left. Otherwise the branch is left as it was, and the PR gets a comment asking for the conflicts to be resolved by hand.
 
 It skips fork PRs and Dependabot PRs (see `dependabot-rebase.yml`), and PRs stacked on another PR's branch, which aren't based on `main`. The push is never forced, so a commit pushed to the branch while the update ran isn't overwritten: that update fails, and the next change to `main` (or a manual run of the workflow) tries again.
+
+The update on opening uses the `pull_request_target` trigger, which GitHub blocks on public repositories by default: a blocked run fails at startup without running a job. So the repository needs an Actions policy (**Settings > Actions > Policies**) that targets `.github/workflows/update-pr-branches.yml` and allows `pull_request_target`, along with `push` and `workflow_dispatch`. Without one, only a change to `main` updates pull requests.
 
 ### CI Failure Investigation
 
