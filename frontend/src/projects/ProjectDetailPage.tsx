@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import type { ReactNode, SubmitEvent } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
@@ -8,11 +7,9 @@ import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { Link, useNavigate, useParams } from 'react-router'
-import { deleteProject, getProject, updateProject } from './api'
+import { Link, useParams } from 'react-router'
 import type { Project } from './api'
-import { ApiError, describeFetchError } from '../api/errors'
-import { trackEvent, trackException } from '../telemetry'
+import { useProjectDetail } from './projectDetail'
 import NotFoundPage from '../NotFoundPage'
 import { parseId } from '../parseId'
 
@@ -30,50 +27,19 @@ function ProjectDetail({
   id: number
   children?: ProjectSections
 }) {
-  const navigate = useNavigate()
-  const [project, setProject] = useState<Project | null>(null)
-  const [notFound, setNotFound] = useState(false)
-  const [name, setName] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-
-  useEffect(() => {
-    // Ignore a response that arrives after the user has left the page.
-    let current = true
-
-    async function load() {
-      try {
-        const loaded = await getProject(id)
-        if (!current) {
-          return
-        }
-        if (loaded === null) {
-          setNotFound(true)
-        } else {
-          setProject(loaded)
-          setName(loaded.name)
-        }
-      } catch (error) {
-        if (!current) {
-          return
-        }
-        trackException(error, { operation: 'load' })
-        setErrorMessage(describeFetchError(error, 'Unable to load project.'))
-      } finally {
-        if (current) {
-          setLoading(false)
-        }
-      }
-    }
-
-    void load()
-
-    return () => {
-      current = false
-    }
-  }, [id])
+  const {
+    project,
+    notFound,
+    name,
+    setName,
+    loading,
+    submitting,
+    deleting,
+    errorMessage,
+    save,
+    remove,
+    setProject,
+  } = useProjectDetail(id)
 
   if (notFound) {
     return (
@@ -81,47 +47,9 @@ function ProjectDetail({
     )
   }
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-
-    const trimmedName = name.trim()
-    if (!trimmedName) {
-      setErrorMessage('Project name is required.')
-      return
-    }
-
-    setSubmitting(true)
-    setErrorMessage('')
-
-    try {
-      const saved = await updateProject(id, trimmedName)
-      trackEvent('ProjectUpdated')
-      setProject(saved)
-      setName(saved.name)
-    } catch (error) {
-      // A duplicate name is the user's to fix, not a failure to report.
-      if (!(error instanceof ApiError)) {
-        trackException(error, { operation: 'save' })
-      }
-      setErrorMessage(describeFetchError(error, 'Unable to save project.'))
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  async function handleDelete() {
-    setDeleting(true)
-    setErrorMessage('')
-
-    try {
-      await deleteProject(id)
-      trackEvent('ProjectDeleted')
-      void navigate('/')
-    } catch (error) {
-      trackException(error, { operation: 'delete' })
-      setErrorMessage(describeFetchError(error, 'Unable to delete project.'))
-      setDeleting(false)
-    }
+    void save()
   }
 
   const editing = submitting || deleting
@@ -152,7 +80,7 @@ function ProjectDetail({
             </Typography>
             <Box
               component="form"
-              onSubmit={(event) => void handleSubmit(event)}
+              onSubmit={handleSubmit}
               sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
             >
               <TextField
@@ -172,7 +100,7 @@ function ProjectDetail({
                   color="error"
                   variant="outlined"
                   disabled={editing}
-                  onClick={() => void handleDelete()}
+                  onClick={() => void remove()}
                 >
                   {deleting ? 'Deleting…' : 'Delete'}
                 </Button>

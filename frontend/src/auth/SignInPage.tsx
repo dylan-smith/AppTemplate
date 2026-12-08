@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -8,47 +8,11 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { googleClientId, testSignInEnabled } from '../config'
-import { loadGoogleIdentity, sessionFromGoogleCredential } from './google'
-import { setSession } from './session'
+import { useGoogleButton } from './googleButton'
+import { setSession, testSession } from './session'
 
 function GoogleSignIn() {
-  const buttonRef = useRef<HTMLDivElement>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    loadGoogleIdentity()
-      .then((google) => {
-        if (cancelled || buttonRef.current === null) {
-          return
-        }
-        google.initialize({
-          client_id: googleClientId,
-          callback: ({ credential }) =>
-            setSession(sessionFromGoogleCredential(credential)),
-          // Signs a returning user straight back in, for example when their sign-in expires mid-session.
-          auto_select: true,
-          use_fedcm_for_prompt: true,
-        })
-        google.renderButton(buttonRef.current, {
-          theme: 'outline',
-          size: 'large',
-          text: 'signin_with',
-          shape: 'pill',
-        })
-        google.prompt()
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError(
-            "Google sign-in couldn't load. Check your connection and reload the page.",
-          )
-        }
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const { buttonRef, error } = useGoogleButton()
 
   return (
     <Box>
@@ -72,7 +36,7 @@ function TestSignIn() {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (trimmed.length > 0) {
-      setSession({ token: `test:${trimmed}`, name: trimmed, provider: 'test' })
+      setSession(testSession(trimmed))
     }
   }
 

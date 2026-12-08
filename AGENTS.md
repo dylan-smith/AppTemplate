@@ -127,6 +127,16 @@ node .github/scripts/file-sizes.cjs
   - Imports between features go one way: a feature that builds on another may import from it, never the reverse.
     The routes put one feature's section on another's page, as `ProjectDetailPage` takes its sections as children.
   - A feature folder stays flat until it has a second concern, and then splits by concern, not by kind.
+- Keep a `.tsx` file to what the screen looks like, and put its logic in `.ts` files, where it can be unit tested.
+  - A component is JSX, its props and calls to the hooks that give it data. It may keep `useState` for something
+    only it shows, `useId`, a `useRef` to an element, and a line or two that chooses what to render.
+  - State with its effects and handlers (loading, saving, deleting, keys, navigation) goes in a `use…` hook in a
+    `.ts` file named for its concern, beside the component (`projects/projectDetail.ts`). The hook returns what the
+    component renders and the functions it calls.
+  - A hook holds state and effects only. What the next state is, what a label says and what is sent are plain
+    exported functions (`projects/projectName.ts`), unit tested as tables.
+  - ESLint refuses `useEffect`, `useLayoutEffect` and `useReducer`, and values from an `api.ts`, `api/` or
+    `telemetry`, in a `.tsx` file outside the tests. Answer it by moving the code, never by disabling the rule.
 - The API's contract is committed as `backend/AppTemplate.Api.Tests/openapi.snapshot.json`, and a backend test fails
   when the OpenAPI document differs from it. When a change to the contract is intended, rewrite the snapshot with the
   command in the failure message and commit it, so the reviewer sees the change as a diff.
