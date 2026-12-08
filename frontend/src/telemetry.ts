@@ -31,7 +31,7 @@ export function initTelemetry() {
         ],
         disableFetchTracking: false,
         enableUnhandledPromiseRejectionTracking: true,
-        // App.tsx tracks a page view for each route the router renders, so the SDK doesn't watch history itself.
+        // usePageViews tracks a page view for each route the router renders, so the SDK doesn't watch history itself.
         enableAutoRouteTracking: false,
         // Chrome blocks the unload event by default and logs a permissions policy violation when it's hooked.
         // The SDK still flushes on pagehide, visibilitychange and beforeunload.

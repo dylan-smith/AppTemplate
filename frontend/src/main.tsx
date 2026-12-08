@@ -1,35 +1,15 @@
 import { StrictMode } from 'react'
 import CssBaseline from '@mui/material/CssBaseline'
-import { ThemeProvider, createTheme } from '@mui/material/styles'
+import { ThemeProvider } from '@mui/material/styles'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import './index.css'
 import { routes } from './routes.tsx'
 import ErrorBoundary from './ErrorBoundary.tsx'
 import { initTelemetry, trackException } from './telemetry.ts'
+import { theme } from './theme.ts'
 
 initTelemetry()
-
-const theme = createTheme({
-  palette: {
-    mode: 'light',
-    primary: {
-      main: '#0e2841',
-    },
-    secondary: {
-      main: '#1b9a57',
-    },
-    background: {
-      default: '#f3f4f6',
-    },
-    text: {
-      primary: '#111827',
-    },
-  },
-  typography: {
-    fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
-  },
-})
 
 // A data router, which navigation blocking (useBlocker) needs.
 const router = createBrowserRouter(routes)

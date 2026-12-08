@@ -1,29 +1,18 @@
-import { useEffect } from 'react'
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
-import { Link, Outlet, useLocation } from 'react-router'
+import { Link, Outlet } from 'react-router'
 import logo from './assets/logo.svg'
-import { disableGoogleAutoSelect } from './auth/google'
-import { setSession, useSession } from './auth/session'
+import { useSession } from './auth/session'
+import { signOut } from './auth/signOut'
 import SignInPage from './auth/SignInPage'
-import { trackPageView } from './telemetry'
-
-function signOut() {
-  disableGoogleAutoSelect()
-  setSession(null)
-}
+import { usePageViews } from './pageViews'
 
 function App() {
-  const { pathname } = useLocation()
   const session = useSession()
-
-  // One page view for the first load and one for each route change after it, including back and forward.
-  useEffect(() => {
-    trackPageView()
-  }, [pathname])
+  usePageViews()
 
   return (
     <Container maxWidth="md" component="main" sx={{ py: 4 }}>

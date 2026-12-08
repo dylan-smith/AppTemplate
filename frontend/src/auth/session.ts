@@ -73,6 +73,11 @@ if (typeof window !== 'undefined') {
   })
 }
 
+// A test sign-in as name, which the API accepts where test sign-in is enabled.
+export function testSession(name: string): Session {
+  return { token: `test:${name}`, name, provider: 'test' }
+}
+
 export function useSession() {
   return useSyncExternalStore(subscribeSession, getSession)
 }

@@ -38,6 +38,35 @@ export default defineConfig([
     extends: [jsxA11y.flatConfigs.strict],
   },
   {
+    // A component is JSX: what it loads, saves and reports is in a hook in a .ts file beside it (see AGENTS.md).
+    // main.tsx is the entry point, which sets up telemetry.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx', 'src/test/**', 'src/main.tsx'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react',
+              importNames: ['useEffect', 'useLayoutEffect', 'useReducer'],
+              message:
+                'Put effects and reducers in a hook in a .ts file beside the component.',
+            },
+          ],
+          patterns: [
+            {
+              regex: '(^|/)(api(/.*)?|telemetry)$',
+              allowTypeImports: true,
+              message:
+                'Call the API and telemetry from a hook in a .ts file beside the component. Types may be imported.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [
       'src/test/**/*.{ts,tsx}',
       'src/**/*.test.{ts,tsx}',

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
@@ -13,62 +12,15 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router'
-import { createProject, listProjects } from './api'
-import type { Project } from './api'
-import { ApiError, describeFetchError } from '../api/errors'
-import { trackEvent, trackException } from '../telemetry'
+import { useProjectList } from './projectList'
 
 function ProjectsPage() {
-  const [projects, setProjects] = useState<Project[]>([])
-  const [name, setName] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
+  const { projects, name, setName, loading, submitting, errorMessage, create } =
+    useProjectList()
 
-  useEffect(() => {
-    void load()
-  }, [])
-
-  async function load() {
-    setLoading(true)
-    setErrorMessage('')
-
-    try {
-      setProjects(await listProjects())
-    } catch (error) {
-      trackException(error, { operation: 'load' })
-      setErrorMessage(describeFetchError(error, 'Unable to load projects.'))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-
-    const trimmedName = name.trim()
-    if (!trimmedName) {
-      setErrorMessage('Project name is required.')
-      return
-    }
-
-    setSubmitting(true)
-    setErrorMessage('')
-
-    try {
-      await createProject(trimmedName)
-      trackEvent('ProjectCreated')
-      setName('')
-      await load()
-    } catch (error) {
-      // A duplicate name is the user's to fix, not a failure to report.
-      if (!(error instanceof ApiError)) {
-        trackException(error, { operation: 'save' })
-      }
-      setErrorMessage(describeFetchError(error, 'Unable to save project.'))
-    } finally {
-      setSubmitting(false)
-    }
+    void create()
   }
 
   return (
@@ -79,7 +31,7 @@ function ProjectsPage() {
         </Typography>
         <Box
           component="form"
-          onSubmit={(event) => void handleSubmit(event)}
+          onSubmit={handleSubmit}
           sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
         >
           <TextField

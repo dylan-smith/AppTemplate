@@ -48,7 +48,9 @@ whatever the environment says.
 - **Something only a real browser shows** (history, the prompt on closing a tab, a phone-sized screen): E2E.
 
 Logic is easier to unit test when it is a plain function in a file of its own, apart from the component or
-controller that calls it.
+controller that calls it. In the frontend that is the rule (see `AGENTS.md`, "Conventions"): a component's logic is
+in a hook, and the hook's decisions are plain functions. The functions get unit tests. The hook gets none of its
+own, since the route tests of its screen show what it does.
 
 ## Naming a test file
 
