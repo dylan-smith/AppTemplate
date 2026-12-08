@@ -15,7 +15,8 @@ test runs in it don't touch another ticket's.
    on another ticket's branch only when the ticket needs that branch's changes (see `AGENTS.md`, "Pull requests").
 
    A worktree your tool created for you serves as well, but nothing fetched before it was made, so bring it up to
-   date before any work: `git fetch origin main`, then `git merge --ff-only origin/main`.
+   date before any work: `git fetch origin main`, then `git merge --ff-only origin/main`. In Claude Code a
+   `SessionStart` hook (`.claude/settings.json`) does this when a session starts in a worktree.
 2. **Install its dependencies.** A new worktree has no `node_modules` and no build output, since neither is in git.
    Run `npm ci` in `frontend/` and `dotnet build` at the root, which restores first. Playwright's browsers are
    installed once for the machine, not for each worktree.
