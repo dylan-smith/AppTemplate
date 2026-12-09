@@ -87,18 +87,23 @@ node .github/scripts/file-sizes.cjs
   that is the only check it makes.
 - How a value is shown is rendering, so it's the frontend's: rounding, number formatting, and labels made from data
   the API already returns. The API returns values unrounded and unformatted.
-- Give each request one home for its validation rules, attributes or a validator, never both. Either way a message
-  is in the API's own wording ("Project name is required.") and keyed by the field's JSON name (`name`), with its
-  path when it is nested.
-  - When every rule concerns a single field, use validation attributes on the request
-    (`backend/AppTemplate.Api/Contracts/ProjectRequest.cs`), each with an `ErrorMessage`. They are checked before
-    the controller runs, and the OpenAPI document shows them. A required number, date or enum must be nullable with
-    `[Required]`, or a missing one is read as its default.
-  - When a rule spans fields, needs the database or applies to a converted value, put all of the request's rules in a
-    validator class beside its entity, so they are reported together. Its `Validate` method returns the checked
-    values ready to store, or null after adding a message for every problem, and the controller then returns
-    `ValidationProblem(ModelState)`. The request's fields are all optional and have no attributes, so the validator
-    writes every message, and anything a rule needs from the database is passed in.
+- Validate contract first: put each rule in the contract when the contract can express it easily, and in a validator
+  only when it can't. A request may have both, but each rule has one home, never both. A message the API writes is in
+  its own wording ("Project name is required.") and keyed by the field's JSON name (`name`), with its path when it is
+  nested.
+  - The contract holds the value's type (see above) and a validation attribute on the request for each single-field
+    rule, such as required, length and range, each with an `ErrorMessage`
+    (`backend/AppTemplate.Api/Contracts/ProjectRequest.cs`). The OpenAPI document shows them, and they are checked
+    before the controller runs. A required number, date or enum must be nullable with `[Required]`, or a missing one
+    is read as its default.
+  - A validator class beside the entity holds the rules the contract can't express easily: those that span fields,
+    need the database or a file, or apply to a converted value (a length in metres, trimmed text). Its `Validate`
+    method returns the checked values ready to store, or null after adding a message for every problem it checks, and
+    the controller then returns `ValidationProblem(ModelState)`. Anything a rule needs from the database is passed in.
+  - The contract's rules are checked first, so the validator runs only when they pass, and its messages can arrive in
+    a second response once the first is fixed.
+  - A value that doesn't parse as its declared type is answered by the framework's 400 as it is, in the binder's own
+    wording. That is no rule for a validator: never suppress that response or re-word its messages.
 - Formatting is enforced: `.editorconfig` + `dotnet format` for C#, Prettier + ESLint for the
   frontend. Line endings are LF.
 - Warnings fail the build. The backend uses `AnalysisLevel` `latest-recommended` with
