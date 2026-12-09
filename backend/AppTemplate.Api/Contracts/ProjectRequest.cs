@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace AppTemplate.Api.Contracts;
 
 /// <summary>
-/// A project to save. Each of its rules concerns one field, so they are attributes here: they are checked before the
-/// controller runs, and the OpenAPI document shows them.
+/// A project to save. The contract can express each of its rules, so they are attributes here: they are checked
+/// before the controller runs, and the OpenAPI document shows them.
 /// </summary>
 public class ProjectRequest
 {
