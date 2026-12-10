@@ -236,3 +236,9 @@ A brief to a subagent passes on the session link for its commits and leaves the 
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when they're first needed. See
 `docs/agents/domain.md`.
+
+### Grilling
+
+A grilling session (`/grill-with-docs`) settles what to build: behaviour, scope, vocabulary and decisions. How the work
+is split into tickets and pull requests is settled afterwards, by `/to-tickets`, so a grilling question or a spec
+leaves it out.
