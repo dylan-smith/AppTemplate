@@ -10,4 +10,7 @@ Follow `AGENTS.md`, and run its validation commands for every area you touch. In
 `docs/agents/parallel-work.md` as well: install its dependencies if they are missing, and give E2E runs their own
 ports.
 
+Sign your commits with your own model's name in the `Co-Authored-By` trailer, whatever name the brief gives, and keep
+the session link the brief gives.
+
 Report what you changed, which checks you ran and their results, and anything you left undone or could not verify.

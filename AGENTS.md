@@ -228,6 +228,7 @@ smoke. What each layer is for, and how to keep the number of tests down, is in `
 
 In Claude Code, a session starts on Fable (`.claude/settings.json`) and a subagent started to implement a ticket is
 the `implementer` agent, which runs on Opus (`.claude/agents/implementer.md`); a request that names a model wins.
+A brief to a subagent passes on the session link for its commits and leaves the model name to the subagent.
 
 ### Domain docs
 
