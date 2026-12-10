@@ -71,6 +71,7 @@ export default defineConfig([
       'src/test/**/*.{ts,tsx}',
       'src/**/*.test.{ts,tsx}',
       'src/**/fixtures.ts',
+      '*.test.ts',
     ],
     extends: [vitest.configs.recommended, testingLibrary.configs['flat/react']],
     rules: {
