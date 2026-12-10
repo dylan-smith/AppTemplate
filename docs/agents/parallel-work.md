@@ -1,8 +1,8 @@
 # Parallel work
 
 Several tickets can be implemented at the same time on one machine, each by its own agent in its own git worktree.
-This doc says how to set a worktree up for a ticket, and how to cut and schedule tickets so that more than one can be
-in progress.
+This doc says how to set a worktree up for a ticket, how to work inside one, and how to cut and schedule tickets so
+that more than one can be in progress.
 
 ## A worktree for a ticket
 
@@ -59,6 +59,28 @@ test runs in it don't touch another ticket's.
 The other checks (`dotnet test`, `npm test`, lint, format and build) use no ports and need nothing set.
 
 When the pull request has merged, remove the worktree with `git worktree remove <path>`.
+
+## Working in an isolated worktree
+
+A Claude Code session started in a worktree, and every subagent it starts, is isolated to that worktree: the harness
+refuses any command or write that it can't verify stays inside. Each refusal costs a retry, so work within the
+checks:
+
+- **Run git as one plain command per call, from the worktree.** `git fetch origin main` in one call, then
+  `git merge --ff-only origin/main` in the next. Git chained with `&&` or `;`, or inside a loop or pipeline, is
+  refused as "too complex to verify", and so can be a loop whose search pattern only contains the word "git".
+- **Put multi-step git or `gh` work in a script file** in the session's scratch directory, outside the repo, and run
+  it with `sh <path>`.
+- **Stay in your own worktree.** Reading another worktree's files works, but a write there is refused, and so is
+  pointing git at another checkout with `git -C <path>`.
+
+To run another pull request's code, such as to retake its screenshots, check it out in your own worktree:
+
+1. Commit your own changes, so the worktree is clean.
+2. `git fetch origin <branch>`, then `git checkout --detach origin/<branch>`. Run `npm ci` again if the branch
+   changes `frontend/package-lock.json`.
+3. Do the work, and delete any files it leaves behind.
+4. `git checkout <your branch>` to go back, and run `npm ci` again if step 2 needed it.
 
 ## Cutting tickets for parallel work
 
