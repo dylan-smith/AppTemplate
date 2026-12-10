@@ -193,7 +193,8 @@ node .github/scripts/file-sizes.cjs
 - When `main` changes, `update-pr-branches.yml` merges it into each open PR based on `main` and pushes the merge,
   and it does the same for a PR that opens behind `main`, so pull a PR's branch before you add to it.
 - Make sure the backend and frontend checks pass for the areas you touched.
-- When a change affects the UI, take screenshots and attach them to the PR description.
+- When a change affects the UI, take screenshots and attach them to the PR description, as
+  `docs/agents/screenshots.md` says.
 - Answer the PR template's "App template" line in every PR: does the template this app was built from need the same
   change? Before opening the PR, compare the files it changes with the shared parts in `docs/agents/app-template.md`.
   When the template needs the change, open the template's issue or PR and link it; when it doesn't, write "Not
