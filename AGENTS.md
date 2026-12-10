@@ -77,6 +77,8 @@ node .github/scripts/file-sizes.cjs
 - Keep changes minimal and scoped to the requested task. Don't edit unrelated files for style.
 - Reuse existing patterns and naming in nearby files, and match the surrounding comment density.
 - Avoid new dependencies unless they're needed.
+- A pin, a direct reference to a package only other packages use, added to keep out a vulnerable version, comes with
+  a nightly workflow that removes it once it isn't needed. See `docs/agents/dependency-pins.md`.
 - Write scripts and long text to files and pass them by path, never through shell quoting: no `node -e`, `python -c`
   or heredoc for a script longer than one line, and `--body-file` or `-F` for issue, PR and commit text longer than a
   line or two.
