@@ -233,3 +233,9 @@ the `implementer` agent, which runs on Opus (`.claude/agents/implementer.md`); a
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when they're first needed. See
 `docs/agents/domain.md`.
+
+### Grilling
+
+A grilling session (`/grill-with-docs`) settles what to build: behaviour, scope, vocabulary and decisions. How the work
+is split into tickets and pull requests is settled afterwards, by `/to-tickets`, so a grilling question or a spec
+leaves it out.
