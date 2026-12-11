@@ -5,6 +5,7 @@ import { sessionFromGoogleCredential } from './google'
 import { getSession, sessionStorageKey, setSession } from './session'
 import { jsonResponse } from '../test/mockFetch'
 import { renderAt } from '../test/renderAt'
+import { fill } from '../test/fill'
 
 vi.mock('../telemetry', () => ({
   trackEvent: vi.fn(),
@@ -43,8 +44,7 @@ describe('signing in', () => {
       .mockResolvedValue(jsonResponse([{ id: 1, name: 'Morning' }]))
     renderAt('/')
 
-    await user.clear(screen.getByLabelText('Name'))
-    await user.type(screen.getByLabelText('Name'), '  Alice  ')
+    await fill(user, screen.getByLabelText('Name'), '  Alice  ')
     await user.click(
       screen.getByRole('button', { name: 'Sign in as test user' }),
     )

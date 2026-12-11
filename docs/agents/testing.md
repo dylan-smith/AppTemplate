@@ -62,6 +62,13 @@ A test file's name starts with the name of the file it tests, so the two sort to
 - The components and hooks a screen is built from sit in its folder and have no test file of their own. The
   screen's route tests cover them.
 
+## Entering values in a route test
+
+A route test enters a value with `fill` (`src/test/fill.ts`), which replaces what is in the field as one paste.
+Typing it with `user.type` re-renders the screen once for each key, which costs seconds on a form with many fields
+and proves nothing more. Use `user.type` or `user.keyboard` only when the test is about the keys: Enter, a shortcut,
+Tab order, or a key that changes a value by hand.
+
 ## Keeping the number down
 
 - Before adding a test, name the bug it would catch that no existing test would. If there isn't one, don't add

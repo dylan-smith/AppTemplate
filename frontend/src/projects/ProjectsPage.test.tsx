@@ -10,6 +10,7 @@ import {
 } from '../test/mockFetch'
 import { signInForEachTest, waitForLoaded } from '../test/projectFixtures'
 import { renderAt } from '../test/renderAt'
+import { fill } from '../test/fill'
 
 vi.mock('../telemetry', () => ({
   trackEvent: vi.fn(),
@@ -89,7 +90,7 @@ describe('projects page', () => {
     renderAt('/')
     await waitForLoaded()
 
-    await user.type(screen.getByLabelText(/Project name/), '  Sump survey  ')
+    await fill(user, screen.getByLabelText(/Project name/), '  Sump survey  ')
     await user.click(screen.getByRole('button', { name: 'Create project' }))
 
     await waitFor(() => {
@@ -112,7 +113,7 @@ describe('projects page', () => {
     renderAt('/')
     await waitForLoaded()
 
-    await user.type(screen.getByLabelText(/Project name/), '   ')
+    await fill(user, screen.getByLabelText(/Project name/), '   ')
     await user.click(screen.getByRole('button', { name: 'Create project' }))
 
     expect(screen.getByText('Project name is required.')).toBeInTheDocument()
@@ -133,7 +134,7 @@ describe('projects page', () => {
     renderAt('/')
     await waitForLoaded()
 
-    await user.type(screen.getByLabelText(/Project name/), 'website redesign')
+    await fill(user, screen.getByLabelText(/Project name/), 'website redesign')
     await user.click(screen.getByRole('button', { name: 'Create project' }))
 
     await waitFor(() => {
@@ -158,7 +159,7 @@ describe('projects page', () => {
     renderAt('/')
     await waitForLoaded()
 
-    await user.type(screen.getByLabelText(/Project name/), 'Website Redesign')
+    await fill(user, screen.getByLabelText(/Project name/), 'Website Redesign')
     await user.click(screen.getByRole('button', { name: 'Create project' }))
 
     await waitFor(() => {
