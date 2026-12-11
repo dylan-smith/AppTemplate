@@ -12,7 +12,7 @@ test runs in it don't touch another ticket's.
 1. **Create it** from the latest `main`, on a branch named for the ticket. Fetch first, because the clone's
    `origin/main` is only as new as its last fetch: `git fetch origin main`, then `git worktree add
    .claude/worktrees/issue-<number> -b issue-<number> origin/main`. `.claude/worktrees/` is ignored by git. Base it
-   on another ticket's branch only when the ticket needs that branch's changes (see `AGENTS.md`, "Pull requests").
+   on another ticket's branch only when the ticket needs that branch's changes (see "Scheduling" below).
 
    A worktree your tool created for you serves as well, but nothing fetched before it was made, so bring it up to
    date before any work: `git fetch origin main`, then `git merge --ff-only origin/main`. In Claude Code a
@@ -69,6 +69,9 @@ checks:
 - **Run git as one plain command per call, from the worktree.** `git fetch origin main` in one call, then
   `git merge --ff-only origin/main` in the next. Git chained with `&&` or `;`, or inside a loop or pipeline, is
   refused as "too complex to verify", and so can be a loop whose search pattern only contains the word "git".
+- **Move with relative paths.** The shell starts in the worktree, so `cd frontend && npm ci > <log> 2>&1` runs. A
+  chained command is refused when its text contains "git" anywhere, though it runs no git: the worktree's absolute
+  path when the checkout is under a folder named `git` (`E:\git\...`), or a path such as `../.github`.
 - **Put multi-step git or `gh` work in a script file** in the session's scratch directory, outside the repo, and run
   it with `sh <path>`.
 - **Stay in your own worktree.** Reading another worktree's files works, but a write there is refused, and so is
@@ -84,19 +87,19 @@ To run another pull request's code, such as to retake its screenshots, check it 
 
 ## Cutting tickets for parallel work
 
-Two tickets can be in progress together only when neither needs the other's changes, and they merge without
+Two tickets can both be based on `main` only when neither needs the other's changes, and they merge without
 conflict only when they change different files. When breaking a spec into tickets:
 
-- **The first slice goes alone.** It lays the path through every layer: schema, API, screen and tests. Every later
-  ticket builds on it, so nothing else starts until it has merged.
+- **The first slice goes first.** It lays the path through every layer: schema, API, screen and tests. Every later
+  ticket builds on it, so each starts once its branch is pushed, stacked on its pull request.
 - **After it, cut tickets so they change different files where they can.** Prefer a ticket that adds files to one
   that grows a file another ticket also changes. When several tickets would all change one large file, such as a
   screen kept in a single component, split that file by concern first, in a ticket of its own, so the later tickets
   each have their own file to change.
 - **List only the blockers a ticket truly needs.** A blocker is a ticket whose code this one can't be written
   without. Coming later in the spec, or touching the same feature, doesn't make a ticket a blocker. Every blocker
-  listed without need is a ticket that waits when it could have started. Record blockers on the ticket, where the
-  issue tracker shows them.
+  listed without need is a ticket stacked on another, or waiting for its branch, when it could have started from
+  `main`. Record blockers on the ticket, where the issue tracker shows them.
 - **Say in a ticket which files it is expected to change**, when that is known, so that overlap between tickets
   shows before work starts.
 
@@ -105,8 +108,19 @@ correct.
 
 ## Scheduling
 
-- Every ticket with no open blocker is implemented at the same time, one worktree and one pull request each, all
-  based on `main`.
-- When a ticket's last blocker merges, the ticket starts, from the new `main`.
+Every ticket that can start is implemented at the same time, one worktree and one pull request each. Which branch a
+ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
+
+- A ticket with no open blocker is based on `main`.
+- A ticket whose blocker has its branch pushed starts stacked on it. Create its worktree from the blocker's branch,
+  not `main`: `git fetch origin issue-<blocker>`, then `git worktree add .claude/worktrees/issue-<number>
+  -b issue-<number> origin/issue-<blocker>`, and open its pull request with that branch as the base
+  (`gh pr create --base issue-<blocker>`). A ticket with two open blockers starts once one branch has both their
+  changes, such as the second blocker's when it is stacked on the first.
+- A ticket whose blocker has no branch pushed yet waits for that branch.
+- When the blocker's branch gets new commits, merge them into the stacked branch before adding to it.
+- When the blocker merges, GitHub deletes its branch and retargets the stacked pull request to `main`. From then it
+  is like any other pull request: `update-pr-branches.yml` merges `main` into it when `main` next changes. An agent
+  still working on the ticket merges `origin/main` into its branch itself, to build on the blocker as it merged.
 - When two tickets in progress turn out to change the same file, the one that merges second merges `main` into its
   branch and resolves the conflict. That costs less than having run them in order.
