@@ -199,8 +199,9 @@ node .github/scripts/file-sizes.cjs
   `docs/agents/screenshots.md` says.
 - Answer the PR template's "App template" line in every PR: does the template this app was built from need the same
   change? Before opening the PR, compare the files it changes with the shared parts in `docs/agents/app-template.md`.
-  When the template needs the change, open the template's issue or PR and link it; when it doesn't, write "Not
-  needed:" and a reason of a few words. Nothing checks the answer, so don't leave the line empty.
+  When the template needs the change, open the template's issue or PR yourself and link it, without asking first;
+  when it doesn't, write "Not needed:" and a reason of a few words. "Needed" without a link is not an answer. Nothing
+  checks the answer, so don't leave the line empty.
 - Leave out of the description what GitHub already shows, so a push or a new PR in the stack doesn't mean editing it:
   - A stacked PR names only the PR directly below it ("Stacked on #N"), never the whole stack.
   - Don't state test totals or CI results. CI's checks and its test-results comment show them.

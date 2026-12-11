@@ -8,7 +8,7 @@
 
 ## App template
 
-<!-- Does the app template (dylan-smith/AppTemplate) need this change too? Link its PR or issue that carries the change (dylan-smith/AppTemplate#123), or write "Not needed:" and a reason of a few words. docs/agents/app-template.md lists the parts the two share. -->
+<!-- Does the app template (dylan-smith/AppTemplate) need this change too? Link its PR or issue that carries the change (dylan-smith/AppTemplate#123), opening it if there is none yet, or write "Not needed:" and a reason of a few words. "Needed" without a link is not an answer. docs/agents/app-template.md lists the parts the two share. -->
 
 ## Large files
 

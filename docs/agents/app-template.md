@@ -15,6 +15,12 @@ under "## App template" in the description:
   it which pull request here it comes from.
 - When it doesn't, write "Not needed:" and a reason of a few words.
 
+Those are the only two answers. "Needed" without a link, or a note that leaves it for the maintainer to carry over,
+is not one: when the template needs the change, opening its issue is part of opening this pull request, and needs no
+one's go-ahead. If it can't be opened, because the tool or access is refused, tell the user so, and don't call the
+pull request done until there is a link. When the pull request grows after the issue is opened, add what changed to
+the issue.
+
 A pull request that changes nothing shared says so the same way ("Not needed: nothing shared"). Dependabot's pull
 requests need no answer, since the template has a Dependabot of its own.
 
