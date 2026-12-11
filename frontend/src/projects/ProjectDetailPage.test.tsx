@@ -11,6 +11,7 @@ import {
 import { signInForEachTest } from '../test/projectFixtures'
 import { renderAt } from '../test/renderAt'
 import ProjectDetailPage from './ProjectDetailPage'
+import { fill } from '../test/fill'
 
 vi.mock('../telemetry', () => ({
   trackEvent: vi.fn(),
@@ -86,8 +87,7 @@ describe('project page', () => {
     renderAt('/projects/7')
     const input = await screen.findByLabelText(/Project name/)
 
-    await user.clear(input)
-    await user.type(input, ' Website Redesign 2026 ')
+    await fill(user, input, ' Website Redesign 2026 ')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     await waitFor(() => {
@@ -117,8 +117,7 @@ describe('project page', () => {
     renderAt('/projects/7')
     const input = await screen.findByLabelText(/Project name/)
 
-    await user.clear(input)
-    await user.type(input, 'Sump survey')
+    await fill(user, input, 'Sump survey')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     await waitFor(() => {
