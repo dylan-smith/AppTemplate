@@ -10,12 +10,12 @@
          workflow removes this block, and itself, once a patched version resolves without it. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <!-- END Microsoft.Bcl.Cryptography pin -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
     <!-- Newer than the 9.0.11 that SqlClient brings in, which has known vulnerabilities. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
