@@ -39,6 +39,8 @@ its counterpart, and remove one when the two stop corresponding.
 - **Agent and contributor docs**: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, `SECURITY.md` and
   everything under `docs/agents/`, this doc included. The conventions in `AGENTS.md` matter most: a rule learned here
   is a rule every new app needs.
+- **Claude Code configuration**: `.claude/settings.json` (the model, the hooks and the permission rules) and the
+  agents in `.claude/agents/`.
 - **Lint, build and dev configuration**: `.editorconfig`, `.gitignore`, `.devcontainer/`, `AppTemplate.slnx`,
   `backend/Directory.Build.props`, the project files, and in `frontend/` the ESLint, Prettier, TypeScript, Vite and
   Playwright configuration, `index.html`, `.gitignore` and the scripts in `package.json`.
