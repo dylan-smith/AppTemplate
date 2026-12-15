@@ -3,9 +3,9 @@ import { webUrl } from './urls'
 
 // The E2E backend has test sign-in turned on (see playwright.config.ts), so the tests sign in as a test user: pages
 // start with the user's session saved, as if they'd signed in before, and API calls send the user's token.
-export const e2eUserName = 'E2E User'
+const e2eUserName = 'E2E User'
 
-export const e2eToken = `test:${e2eUserName}`
+const e2eToken = `test:${e2eUserName}`
 
 // The session the frontend saves in localStorage (see src/auth/session.ts).
 export function sessionStorageEntry(name: string, token = `test:${name}`) {
