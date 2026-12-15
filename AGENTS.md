@@ -220,8 +220,9 @@ Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `
 
 ### Parallel work
 
-Tickets with no open blocker are implemented at the same time, one git worktree and one pull request each. How to set
-a worktree up, and how to cut and schedule tickets for it, is in `docs/agents/parallel-work.md`.
+Tickets with no open blocker are implemented at the same time, one git worktree and one pull request each, and being
+asked to implement a spec means all of its tickets. How to set a worktree up, and how to cut and schedule tickets for
+it, is in `docs/agents/parallel-work.md`.
 
 ### Testing
 
