@@ -153,6 +153,9 @@ jobs:
       - name: Verify formatting
         run: npx prettier --check .
 
+      - name: Find unused exports, files and dependencies
+        run: npx knip
+
       - name: Test
         id: test
         run: npm test -- --coverage

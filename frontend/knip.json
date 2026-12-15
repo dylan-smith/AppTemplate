@@ -1,0 +1,27 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/main.tsx"],
+  "project": ["**/*.{ts,tsx,js}"],
+  "vite": {
+    "config": ["vite.config.ts"]
+  },
+  "vitest": {
+    "config": ["vite.config.ts"],
+    "entry": [
+      "src/**/*.test.{ts,tsx}",
+      "exitWithParent.test.ts",
+      "src/test/setup.ts"
+    ]
+  },
+  "playwright": {
+    "config": [
+      "playwright.config.ts",
+      "playwright.smoke.config.ts",
+      "playwright.load.config.ts"
+    ],
+    "entry": ["e2e/**/*.spec.ts"]
+  },
+  "eslint": {
+    "config": ["eslint.config.js"]
+  }
+}
