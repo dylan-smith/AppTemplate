@@ -56,7 +56,7 @@ export function setSession(session: Session | null) {
   listeners.forEach((listener) => listener())
 }
 
-export function subscribeSession(listener: Listener) {
+function subscribeSession(listener: Listener) {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
