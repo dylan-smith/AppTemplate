@@ -123,6 +123,11 @@ correct.
 Who implements a spec's tickets, and when, is in `AGENTS.md` ("Parallel work"). The session that starts the subagents
 schedules them by the rules below and reviews each pull request.
 
+When an implementer reports, the session runs the `mattpocock-skills:code-review` skill on that ticket's pull request,
+against the base that "Working in an isolated worktree" names, even when its own read of the diff finds nothing. It
+sends the findings worth acting on back to an implementer to fix on the branch. The ticket is done once those fixes
+are pushed and the pull request's checks pass again.
+
 Every ticket that can start is implemented at the same time, one worktree and one pull request each. Which branch a
 ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
 
@@ -139,6 +144,3 @@ ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
   still working on the ticket merges `origin/main` into its branch itself, to build on the blocker as it merged.
 - When two tickets in progress turn out to change the same file, the one that merges second merges `main` into its
   branch and resolves the conflict. That costs less than having run them in order.
-
-The session that started the tickets reviews each one's work against the base that "Working in an isolated
-worktree" names.
