@@ -144,6 +144,3 @@ ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
   still working on the ticket merges `origin/main` into its branch itself, to build on the blocker as it merged.
 - When two tickets in progress turn out to change the same file, the one that merges second merges `main` into its
   branch and resolves the conflict. That costs less than having run them in order.
-
-The session that started the tickets reviews each one's work against the base that "Working in an isolated
-worktree" names.
