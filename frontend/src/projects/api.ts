@@ -7,6 +7,10 @@ export type Project = {
   name: string
 }
 
+export type ProjectRequest = {
+  name: string
+}
+
 type ErrorResponse = {
   message?: string
 }
@@ -39,7 +43,7 @@ async function saveProject(url: string, method: 'POST' | 'PUT', name: string) {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name } satisfies ProjectRequest),
   })
 
   if (response.status === 409) {
