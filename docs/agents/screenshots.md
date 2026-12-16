@@ -23,9 +23,9 @@ the ticket's number, as `docs/agents/parallel-work.md` says.
    VITE_API_BASE_URL=http://localhost:20067 npm run dev -- --port 30067 --strictPort
    ```
 
-3. **Sign in.** Write a storage state file, outside the repo, that holds a test user's session for the frontend's
-   address. A new user has no data, so add what the screen shows through the API, with the header
-   `Authorization: Bearer test:Screenshots`.
+3. **Sign in.** Write a storage state file, in the ticket's scratch folder (see `parallel-work.md`), that holds a
+   test user's session for the frontend's address. A new user has no data, so add what the screen shows through the
+   API, with the header `Authorization: Bearer test:Screenshots`.
 
    ```json
    {
@@ -53,7 +53,8 @@ the ticket's number, as `docs/agents/parallel-work.md` says.
      --wait-for-selector "text=<the project's name>" http://localhost:30067/projects/<id> project-page.png
    ```
 
-   Add `--full-page` for the whole page. Keep the image outside the repo, and look at it before uploading it.
+   Add `--full-page` for the whole page. Keep the image in the ticket's scratch folder too, and look at it before
+   uploading it.
 
 5. **Stop both servers**, and check nothing still listens on the two ports.
 
