@@ -256,3 +256,6 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when
 A grilling session (`/grill-with-docs`) settles what to build: behaviour, scope, vocabulary and decisions. How the work
 is split into tickets and pull requests is settled afterwards, by `/to-tickets`, so a grilling question or a spec
 leaves it out.
+
+A grilling session changes no files: no code, glossary or ADR. A term it settles goes into the spec with its
+definition, by `/to-spec`, and into `GLOSSARY.md` in the pull request of the ticket that implements it.
