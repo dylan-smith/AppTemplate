@@ -233,6 +233,8 @@ overrides the skill's "commit to the current branch". With one ticket named, imp
   ("Scheduling") lets it start.
 - Each subagent pushes its branch and opens its pull request when its ticket is complete, without asking. Never push
   `main`, and never merge.
+- When an implementer reports, the session reviews its pull request as `docs/agents/parallel-work.md`
+  ("Scheduling") says.
 - The session works through the whole dependency graph with no check-in between tickets, and reports once, at the end.
 
 ### Testing
