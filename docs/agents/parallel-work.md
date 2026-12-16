@@ -110,10 +110,8 @@ correct.
 
 ## Scheduling
 
-Asked to implement a spec, or its tickets, with no single ticket named, the agent implements every ticket of the spec,
-an `implementer` subagent each in its own worktree. Each ticket starts as soon as it can, by the rules below, and ends
-in a pull request opened when it is complete, without being asked. The session that started them stays to schedule,
-review and report until every ticket has its pull request. Asked for one named ticket, it implements only that one.
+Who implements a spec's tickets, and when, is in `AGENTS.md` ("Parallel work"). The session that starts the subagents
+schedules them by the rules below and reviews each pull request.
 
 Every ticket that can start is implemented at the same time, one worktree and one pull request each. Which branch a
 ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
