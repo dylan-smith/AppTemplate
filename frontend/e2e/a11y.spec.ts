@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { postProject } from './api'
 import { test, expect } from './fixtures'
 import { projectsApiUrl } from './urls'
 
@@ -23,11 +24,9 @@ test.describe('Accessibility', () => {
     page,
     request,
   }) => {
-    const response = await request.post(projectsApiUrl, {
-      data: { name: `A11y test project ${Date.now()}` },
+    const { id, name } = await postProject(request, {
+      name: `A11y test project ${Date.now()}`,
     })
-    expect(response.ok()).toBe(true)
-    const { id, name } = (await response.json()) as { id: number; name: string }
 
     try {
       await page.goto(`/projects/${id}`)
