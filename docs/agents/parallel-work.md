@@ -124,9 +124,12 @@ Who implements a spec's tickets, and when, is in `AGENTS.md` ("Parallel work"). 
 schedules them by the rules below and reviews each pull request.
 
 When an implementer reports, the session runs the `mattpocock-skills:code-review` skill on that ticket's pull request,
-against the base that "Working in an isolated worktree" names, even when its own read of the diff finds nothing. It
-sends the findings worth acting on back to an implementer to fix on the branch. The ticket is done once those fixes
-are pushed and the pull request's checks pass again.
+against the base that "Working in an isolated worktree" names, even when its own read of the diff finds nothing. A
+finding that would add behaviour, a column, an API field or a validation or business rule that neither the spec nor the
+ticket has is a question for the user, even when it corrects a fault: it goes in the session's end report, nothing is
+built for it meanwhile, and the other tickets carry on. The session sends every other finding worth acting on, such as a
+bug in behaviour the spec describes or a missing test, back to an implementer to fix on the branch. The ticket is done
+once those fixes are pushed and the pull request's checks pass again, even with a question still open.
 
 Every ticket that can start is implemented at the same time, one worktree and one pull request each. Which branch a
 ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
