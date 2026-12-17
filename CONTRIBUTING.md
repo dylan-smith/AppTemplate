@@ -4,16 +4,17 @@ Thank you for your interest in contributing to AppTemplate! This document provid
 
 ## Branch Protection
 
-The `main` branch should be protected with the following rules:
+The `main` branch should be protected with the following rules, which apply to admins too:
 
-> These rules must be configured in GitHub branch protection settings for the repository and may not be present in forks by default.
+> These rules must be configured in the repository's GitHub branch protection settings or a ruleset and may not be present in forks by default.
 
-- **Pull request reviews required** — At least one approving review is required before merging.
-- **No direct pushes** — All changes must go through a pull request.
-- **Status checks must pass** — The following CI checks should be required before merging:
+- **No direct pushes** — All changes must go through a pull request. No approving review is required.
+- **No force pushes or deletion** — `main` can't be force-pushed or deleted.
+- **Status checks must pass** — The branch must be up to date with `main`, and the following checks should be required before merging:
   - **Backend Build & Test** — Backend build, format check and tests
   - **Frontend Build, Lint & Test** — Frontend type check, build, lint, format check and unit tests
   - **e2e-tests** — Playwright end-to-end tests
+  - **CodeQL** — Code scanning for security problems
 
 ## Getting Started
 
