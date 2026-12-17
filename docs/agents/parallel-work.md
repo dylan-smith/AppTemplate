@@ -128,8 +128,12 @@ against the base that "Working in an isolated worktree" names, even when its own
 finding that would add behaviour, a column, an API field or a validation or business rule that neither the spec nor the
 ticket has is a question for the user, even when it corrects a fault: it goes in the session's end report, nothing is
 built for it meanwhile, and the other tickets carry on. The session sends every other finding worth acting on, such as a
-bug in behaviour the spec describes or a missing test, back to an implementer to fix on the branch. The ticket is done
-once those fixes are pushed and the pull request's checks pass again, even with a question still open.
+bug in behaviour the spec describes or a missing test, back to an implementer to fix on the branch. A finding that
+changes no behaviour, such as a duplicated block, a shape that should be one type or a misleading name, is always worth
+acting on: it goes back to be fixed on the ticket's branch, or in a pull request stacked on it when the fix touches code
+outside the ticket, with no ticket opened for it. The spec decides behaviour and the contract's fields, not how the
+code groups them, so a line of the spec about the code's shape is no reason to keep a shape a reviewer faults. The
+ticket is done once those fixes are pushed and the pull request's checks pass again, even with a question still open.
 
 Every ticket that can start is implemented at the same time, one worktree and one pull request each. Which branch a
 ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
