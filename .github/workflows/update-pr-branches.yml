@@ -1,36 +1,53 @@
 name: Update PR Branches
 
-# When main changes, merges it into every open pull request that is based on main, so a PR never waits for
-# someone to press "Update branch". A merge that conflicts is handed to Claude to resolve, and is only pushed
-# once the checks in check-merge-resolved.sh pass. If it can't be resolved, the PR gets a comment saying so and
-# its branch is left alone.
+# When a branch changes, merges it into every open pull request that is based on it, so a PR never waits for
+# someone to press "Update branch". That is main for most PRs, and another PR's branch for a PR stacked on it. A
+# merge that conflicts is handed to Claude to resolve, and is only pushed once the checks in
+# check-merge-resolved.sh pass. If it can't be resolved, the PR gets a comment saying so and its branch is left
+# alone.
 #
-# A PR that is opened or reopened gets the same, alone: its branch may have started from an old main, and
-# the next push to main could be a long way off. The merge this pushes is a `synchronize` event on the PR,
-# which isn't one of the types below, so it never starts this workflow again.
+# A PR based on main that is opened or reopened gets the same, alone: its branch may have started from an old
+# main, and the next push to main could be a long way off. So does one retargeted to main, as GitHub does to a PR
+# stacked on another when the other merges and its branch is deleted: the push to main that the merge made may
+# have been listed before the retarget, and missed it. The merge this pushes is a `synchronize` event on the PR,
+# which isn't one of the types below, so it never starts this workflow through pull_request_target again.
+#
+# The merge is pushed with AUTOMERGE_TOKEN, so it is a push to the PR's branch that starts this workflow again,
+# on that branch: that is how an update reaches the whole stack, a PR at a time. Nothing loops, because a run
+# pushes a branch only when the merge moved it (a merge commit, or a fast-forward), and a branch that already has
+# its base pushes nothing. Each push goes one step up the stack, which ends. Even two PRs based on each other's
+# branches settle: the second merge is a fast-forward to the first's commit, which the first branch already has.
 #
 # Fork PRs are skipped (their branches can't be pushed to), as are Dependabot's, which dependabot-rebase.yml
-# keeps up to date. A PR stacked on another PR's branch isn't based on main, so it's left alone too.
+# keeps up to date, and a PR whose branch is main, which this never pushes.
 #
 # Claude runs with every tool and no permission prompts (--dangerously-skip-permissions), so it can build and
 # test its resolution. That's only safe because it only ever runs on branches in this repository.
 #
 # The PR trigger is pull_request_target, not pull_request, for two reasons. It runs main's copy of this file,
-# as a push to main does, so a PR can't change what runs with the secrets. And it runs for a PR that conflicts
-# with main, which pull_request doesn't, since there is no merge commit to run on. It gives a fork's PR the
-# secrets as well, so the fork check in list-prs-behind-main.sh is what keeps the update job from one: never
+# as a push to main does, so a fork's PR can't change what runs with the secrets. And it runs for a PR that
+# conflicts with main, which pull_request doesn't, since there is no merge commit to run on. It gives a fork's PR
+# the secrets as well, so the fork check in list-prs-behind-base.sh is what keeps the update job from one: never
 # check out or run a PR's code in a job that check doesn't guard.
+#
+# A push to a branch other than main is different: it runs that branch's own copy of this file, and its scripts,
+# with the secrets, so whoever pushes the branch decides what runs. That opens nothing new. Only someone with
+# write access can push a branch here: a fork can't, and Dependabot's branches are left out below. Anyone who can
+# push a branch can already run their own code with this repository's secrets, through a workflow of their own on
+# that branch or the pull_request run of ci.yml. What a fork can reach is unchanged: it gets only the
+# pull_request_target run, from main's copy.
 #
 # GitHub blocks pull_request_target on public repositories by default, and a blocked run fails at startup
 # with no jobs. So the repository needs an Actions policy (Settings > Actions > Policies) that targets this
-# file and allows the event, along with push and workflow_dispatch. Without one, only a push to main updates
-# PRs.
+# file and allows the event, along with push and workflow_dispatch. Without one, only a push updates PRs: a PR
+# that is opened, reopened or retargeted waits for the next push to its base.
 #
 # Requires these Actions secrets (Settings > Secrets > Actions):
 # - CLAUDE_CODE_OAUTH_TOKEN: from `claude setup-token`.
 # - AUTOMERGE_TOKEN: the PAT also used by the Dependabot workflows. Pushes made with GITHUB_TOKEN don't
-#   trigger workflows, so the merge needs it to get a CI run. It needs the Workflows permission as well as
-#   Contents, or GitHub refuses a merge that brings in a change main made to a workflow file.
+#   trigger workflows, so the merge needs it to get a CI run, and to update the PRs stacked on the one it
+#   pushes. It needs the Workflows permission as well as Contents, or GitHub refuses a merge that brings in a
+#   change the base branch made to a workflow file.
 # Without AUTOMERGE_TOKEN nothing is updated, and without CLAUDE_CODE_OAUTH_TOKEN a merge that conflicts is
 # left for the PR's author.
 #
@@ -38,18 +55,24 @@ name: Update PR Branches
 
 on:
   push:
-    branches: [main]
+    branches: ['**', '!dependabot/**']
   pull_request_target:
-    types: [opened, reopened]
+    types: [opened, reopened, edited]
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  # The branch whose PRs are updated: main for a PR event, and the pushed or chosen branch otherwise
+  BASE: ${{ github.base_ref || github.ref_name }}
+
 jobs:
   list:
-    name: List PRs behind main
+    name: List PRs behind ${{ github.base_ref || github.ref_name }}
+    # Not a deleted branch, and of the PR edits, only a change of base
+    if: github.event.deleted != true && (github.event.action != 'edited' || github.event.changes.base)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -57,7 +80,7 @@ jobs:
     outputs:
       prs: ${{ steps.list.outputs.prs }}
     steps:
-      # Every branch's history, to tell which ones have main, but no file contents beyond the scripts
+      # Every branch's history, to tell which ones have the base, but no file contents beyond the scripts
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -65,21 +88,21 @@ jobs:
           sparse-checkout: .github/scripts
 
       # Secrets can't be read in a job's "if", so an empty list is what skips the update job
-      - name: List PRs behind main
+      - name: List PRs behind ${{ env.BASE }}
         id: list
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           AUTOMERGE_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
-          # Only the PR that was opened or reopened. Empty for a push to main or a manual run, which look at
-          # every open PR
+          # Only the PR that was opened, reopened or retargeted. Empty for a push or a manual run, which look at
+          # every open PR based on the branch
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           if [ -z "${AUTOMERGE_TOKEN}" ]; then
             echo "::notice::The AUTOMERGE_TOKEN secret isn't set, so no PR branches were updated"
             echo "prs=[]" >> "$GITHUB_OUTPUT"
           else
-            bash .github/scripts/list-prs-behind-main.sh
+            bash .github/scripts/list-prs-behind-base.sh
           fi
 
   update:
@@ -91,8 +114,8 @@ jobs:
       fail-fast: false
       matrix:
         pr: ${{ fromJSON(needs.list.outputs.prs) }}
-    # A newer main, or the PR being reopened, makes an older update of the same PR stale. Nothing is pushed
-    # until the last step, so cancelling one partway through leaves the branch as it was.
+    # A newer base, or the PR being reopened or retargeted, makes an older update of the same PR stale. Nothing is
+    # pushed until the last step, so cancelling one partway through leaves the branch as it was.
     concurrency:
       group: update-pr-branch-${{ matrix.pr.number }}
       cancel-in-progress: true
@@ -116,17 +139,34 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      # The branch's own copies may be older than main's, missing, or part of the conflict
-      - name: Take the scripts from main
+      # The base is deleted when its own PR merges, which can happen after the list job ran. GitHub then retargets
+      # this PR to the merged PR's base, and an update from that base takes over, so this one ends here
+      - name: Check ${{ env.BASE }} still exists
+        id: base
+        env:
+          PR_NUMBER: ${{ matrix.pr.number }}
+        run: |
+          if git rev-parse -q --verify "origin/$BASE" >/dev/null; then
+            echo "exists=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::$BASE is gone, so PR #$PR_NUMBER isn't updated from it. GitHub retargets the PR to the base of the PR that merged, and the update from that base takes over."
+            echo "exists=false" >>"$GITHUB_OUTPUT"
+          fi
+
+      # The PR branch's own copies may be older than the base's, missing, or part of the conflict. The base's are
+      # the ones that go with this run's copy of the workflow
+      - name: Take the scripts from ${{ env.BASE }}
+        if: steps.base.outputs.exists == 'true'
         run: |
           mkdir "$RUNNER_TEMP/scripts"
-          for script in merge-main-into-branch check-merge-resolved; do
-            git show "origin/main:.github/scripts/$script.sh" > "$RUNNER_TEMP/scripts/$script.sh"
+          for script in update-branch-from-base check-merge-resolved; do
+            git show "origin/$BASE:.github/scripts/$script.sh" > "$RUNNER_TEMP/scripts/$script.sh"
           done
 
-      - name: Merge main
+      - name: Merge ${{ env.BASE }}
         id: merge
-        run: bash "$RUNNER_TEMP/scripts/merge-main-into-branch.sh"
+        if: steps.base.outputs.exists == 'true'
+        run: bash "$RUNNER_TEMP/scripts/update-branch-from-base.sh"
 
       - name: Check Claude's token
         id: claude
@@ -162,23 +202,25 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: --dangerously-skip-permissions --max-turns 100
           prompt: |
-            `main` is being merged into the branch of pull request #${{ matrix.pr.number }} in
-            ${{ github.repository }}, and the merge has conflicts. The working directory is that branch with
-            the merge in progress (`git merge origin/main`). Resolve the conflicts and commit the merge.
+            `${{ env.BASE }}`, the base branch of pull request #${{ matrix.pr.number }} in
+            ${{ github.repository }}, is being merged into the pull request's branch, and the merge has
+            conflicts. The working directory is that branch with the merge in progress
+            (`git merge origin/${{ env.BASE }}`). Resolve the conflicts and commit the merge.
 
             Follow AGENTS.md. The `gh` CLI is authenticated for this repository.
 
             1. See what conflicts with `git status` and `git diff`. Work out what each side meant to do
                before you resolve anything: `gh pr view ${{ matrix.pr.number }}` and
-               `git log --oneline HEAD..origin/main` say what the pull request and `main` each changed.
-            2. Resolve every conflict so that both changes survive: `main`'s changes stay as `main` made
+               `git log --oneline HEAD..origin/${{ env.BASE }}` say what the pull request and the base branch
+               each changed.
+            2. Resolve every conflict so that both changes survive: the base branch's changes stay as it made
                them, and the pull request still does what it set out to do on top of them. Never drop one
                side to make a conflict go away.
-            3. Fix what the merge broke outside the conflicted lines too, such as a call to something
-               `main` renamed. If both sides added a database script with the same number in
-               `backend/AppTemplate.Database/Scripts/`, renumber the pull request's, never `main`'s. If the
-               API contract changed on both sides, rewrite `openapi.snapshot.json` with the command in the
-               failing test's message rather than merging it by hand.
+            3. Fix what the merge broke outside the conflicted lines too, such as a call to something the
+               base branch renamed. If both sides added a database script with the same number in
+               `backend/AppTemplate.Database/Scripts/`, renumber the pull request's, never the base branch's.
+               If the API contract changed on both sides, rewrite `openapi.snapshot.json` with the command in
+               the failing test's message rather than merging it by hand.
             4. Run the AGENTS.md validation commands for every area the merge touched (not E2E) and make
                sure they pass.
             5. Stage your resolutions and finish with `git commit --no-edit`, which keeps git's merge
@@ -212,4 +254,4 @@ jobs:
           PR_NUMBER: ${{ matrix.pr.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh pr comment "$PR_NUMBER" --body "\`main\` conflicts with this branch, and the conflicts couldn't be resolved automatically ([run]($RUN_URL)). Merge \`main\` into the branch and resolve them by hand."
+          gh pr comment "$PR_NUMBER" --body "\`$BASE\` conflicts with this branch, and the conflicts couldn't be resolved automatically ([run]($RUN_URL)). Merge \`$BASE\` into the branch and resolve them by hand."

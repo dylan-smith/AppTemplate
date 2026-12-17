@@ -8,8 +8,9 @@ them. Press Enter at any prompt to skip that value (or keep the one already set)
 
   GOOGLE_CLIENT_ID           Turns on Google sign-in.
   AUTOMERGE_TOKEN            Lets Dependabot pull requests merge themselves, Claude open CI fix pull requests, and
-                             open pull requests get main when it changes.
-  CLAUDE_CODE_OAUTH_TOKEN    Lets Claude investigate CI failures and alerts, and resolve merge conflicts with main.
+                             open pull requests get their base branch when it changes.
+  CLAUDE_CODE_OAUTH_TOKEN    Lets Claude investigate CI failures and alerts, and resolve merge conflicts with a pull
+                             request's base branch.
   SLACK_WEBHOOK_URL          Posts alerts to a Slack channel.
   ALERT_INVESTIGATION_TOKEN  Lets an alert start Claude's investigation (needs the Slack webhook too).
 
