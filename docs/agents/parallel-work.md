@@ -153,10 +153,10 @@ ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
   the merge, and from there into whatever is stacked on that one. No implementer is resumed to merge them. An agent
   still working on a stacked ticket pulls its own branch before adding to it: `git fetch origin issue-<number>`, then
   `git merge origin/issue-<number>`.
-- When the workflow can't resolve a conflict, with the blocker's branch or with `main`, it leaves the branch alone
-  and the pull request shows the conflict: a comment from the workflow, or only GitHub's own notice when the
-  repository has no `CLAUDE_CODE_OAUTH_TOKEN`. The session, which watches each ticket's pull request until its checks
-  pass, sees it and sends the conflict back to the ticket's implementer, who merges the base branch and resolves it.
+- A conflict the workflow can't resolve, with the blocker's branch or with `main`, stays on the pull request: the
+  workflow comments when Claude tried and failed, and otherwise only GitHub's conflict mark shows it. The session
+  checks that each ticket's pull request is mergeable (`gh pr view <number> --json mergeable`) when it reviews it and
+  before it reports, and sends a conflict back to the ticket's implementer, who merges the base branch and resolves it.
 - When the blocker merges, GitHub deletes its branch and retargets the stacked pull request to `main`. From then it
   is like any other pull request, and `update-pr-branches.yml` is meant to merge `main` into it once it is
   retargeted, and again whenever `main` changes. An agent still working on the ticket checks that its branch has
@@ -164,5 +164,5 @@ ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
   `git merge-base --is-ancestor origin/main HEAD`), and merges `origin/main` itself if it hasn't, to build on the
   blocker as it merged.
 - When two tickets in progress turn out to change the same file, the one that merges second gets the conflict when
-  `main` is merged into its branch. The workflow resolves it or reports it, as above. That costs less than having run
-  them in order.
+  `main` is merged into its branch, and the workflow resolves it or leaves it for the session, as above. That costs
+  less than having run them in order.

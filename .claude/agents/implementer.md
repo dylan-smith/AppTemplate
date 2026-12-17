@@ -14,8 +14,8 @@ Sign your commits with your own model's name in the `Co-Authored-By` trailer, wh
 the session link the brief gives.
 
 When you open a pull request, wait until every check on its latest commit has finished and passed, for example with
-`gh pr checks <number> --watch`. Wait again when no checks are listed yet, or when a new commit, your own fix or `main`
-merged in by `update-pr-branches.yml`, starts a new run. When a check fails, pull the branch, fix it, push and wait
+`gh pr checks <number> --watch`. Wait again when no checks are listed yet, or when a new commit, your own fix or the
+base branch merged in by `update-pr-branches.yml`, starts a new run. When a check fails, pull the branch, fix it, push and wait
 again.
 
 Report what you changed, each check you ran with its result and whether it ran on the pushed commit, the final result

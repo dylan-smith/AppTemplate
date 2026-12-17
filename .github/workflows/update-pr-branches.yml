@@ -7,9 +7,10 @@ name: Update PR Branches
 # alone.
 #
 # A PR based on main that is opened or reopened gets the same, alone: its branch may have started from an old
-# main, and the next push to main could be a long way off. So does one retargeted to main, as GitHub does to a PR
-# stacked on another when the other merges and its branch is deleted: the push to main that the merge made may
-# have been listed before the retarget, and missed it. The merge this pushes is a `synchronize` event on the PR,
+# main, and the next push to main could be a long way off. A PR retargeted to main, as GitHub does to a PR stacked
+# on another when the other merges and its branch is deleted, starts a run too (the `edited` type below), because
+# the push to main that the merge made may have been listed before the retarget, and missed it. No retarget has
+# run that path yet. The merge this pushes is a `synchronize` event on the PR,
 # which isn't one of the types below, so it never starts this workflow through pull_request_target again.
 #
 # The merge is pushed with AUTOMERGE_TOKEN, so it is a push to the PR's branch that starts this workflow again,
@@ -22,7 +23,8 @@ name: Update PR Branches
 # keeps up to date, and a PR whose branch is main, which this never pushes.
 #
 # Claude runs with every tool and no permission prompts (--dangerously-skip-permissions), so it can build and
-# test its resolution. That's only safe because it only ever runs on branches in this repository.
+# test its resolution. That's only safe because it only runs on the branch of a PR that list-prs-behind-base.sh
+# kept: one whose head is in this repository, isn't Dependabot's and isn't main.
 #
 # The PR trigger is pull_request_target, not pull_request, for two reasons. It runs main's copy of this file,
 # as a push to main does, so a fork's PR can't change what runs with the secrets. And it runs for a PR that
@@ -70,6 +72,7 @@ env:
 
 jobs:
   list:
+    # BASE again, written out because a job's name can't read env
     name: List PRs behind ${{ github.base_ref || github.ref_name }}
     # Not a deleted branch, and of the PR edits, only a change of base
     if: github.event.deleted != true && (github.event.action != 'edited' || github.event.changes.base)
