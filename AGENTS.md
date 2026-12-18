@@ -263,3 +263,9 @@ leaves it out.
 
 A grilling session changes no files: no code, glossary or ADR. A term it settles goes into the spec with its
 definition, by `/to-spec`, and into `GLOSSARY.md` in the pull request of the ticket that implements it.
+
+A spec's implementation decisions bind on what was settled: the behaviour, the contract's fields and their rules, the
+schema's columns and the wording the user sees. How the code shapes them (how fields are grouped, which type or
+function holds them, how a test expresses a case) is the pull request's to decide, unless the spec says the grilling
+session settled it. An example value in a spec, such as a label or a message, matches how the app formats such a value
+today, or is marked illustrative.
