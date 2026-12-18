@@ -144,7 +144,11 @@ ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
   -b issue-<number> origin/issue-<blocker>`, and open its pull request with that branch as the base
   (`gh pr create --base issue-<blocker>`). A ticket with two open blockers starts once one branch has both their
   changes, such as the second blocker's when it is stacked on the first.
-- A ticket whose blocker has no branch pushed yet waits for that branch.
+- A ticket whose blocker has no branch pushed yet waits for that branch. The blocker's implementer pushes its branch
+  as soon as the changes the waiting tickets build on are committed, such as a first slice's path through every layer,
+  and at once messages the session with the branch's name and what the waiting tickets can already build on (in
+  Claude Code, `SendMessage` to `main`). It then carries on with its ticket. The session's brief to that implementer
+  asks for this, and the session starts each waiting ticket when the message arrives.
 - When the blocker's branch gets new commits, merge them into the stacked branch before adding to it.
 - When the blocker merges, GitHub deletes its branch and retargets the stacked pull request to `main`. From then it
   is like any other pull request: `update-pr-branches.yml` merges `main` into it when `main` next changes. An agent
