@@ -96,19 +96,19 @@ node .github/scripts/file-sizes.cjs
   only when it can't. A request may have both, but each rule has one home, never both. A message the API writes is in
   its own wording ("Project name is required.") and keyed by the field's JSON name (`name`), with its path when it is
   nested.
-  - The contract holds the value's type (see above) and a validation attribute on the request for each single-field
-    rule, such as required, length and range, each with an `ErrorMessage`
-    (`backend/AppTemplate.Api/Contracts/ProjectRequest.cs`). The OpenAPI document shows them, and they are checked
-    before the controller runs. A required number, date or enum must be nullable with `[Required]`, or a missing one
-    is read as its default.
-  - A validator class beside the entity holds the rules the contract can't express easily: those that span fields,
-    need the database or a file, or apply to a converted value (a length in metres, trimmed text). Its `Validate`
-    method returns the checked values ready to store, or null after adding a message for every problem it checks, and
-    the controller then returns `ValidationProblem(ModelState)`. Anything a rule needs from the database is passed in.
-  - The contract's rules are checked first, so the validator runs only when they pass, and its messages can arrive in
-    a second response once the first is fixed.
-  - A value that doesn't parse as its declared type is answered by the framework's 400 as it is, in the binder's own
-    wording. That is no rule for a validator: never suppress that response or re-word its messages.
+    - The contract holds the value's type (see above) and a validation attribute on the request for each single-field
+      rule, such as required, length and range, each with an `ErrorMessage`
+      (`backend/AppTemplate.Api/Contracts/ProjectRequest.cs`). The OpenAPI document shows them, and they are checked
+      before the controller runs. A required number, date or enum must be nullable with `[Required]`, or a missing one
+      is read as its default.
+    - A validator class beside the entity holds the rules the contract can't express easily: those that span fields,
+      need the database or a file, or apply to a converted value (a length in metres, trimmed text). Its `Validate`
+      method returns the checked values ready to store, or null after adding a message for every problem it checks, and
+      the controller then returns `ValidationProblem(ModelState)`. Anything a rule needs from the database is passed in.
+    - The contract's rules are checked first, so the validator runs only when they pass, and its messages can arrive in
+      a second response once the first is fixed.
+    - A value that doesn't parse as its declared type is answered by the framework's 400 as it is, in the binder's own
+      wording. That is no rule for a validator: never suppress that response or re-word its messages.
 - Formatting is enforced: `.editorconfig` + `dotnet format` for C#, Prettier + ESLint for the
   frontend. Line endings are LF.
 - Warnings fail the build. The backend uses `AnalysisLevel` `latest-recommended` with
@@ -118,35 +118,35 @@ node .github/scripts/file-sizes.cjs
 - Add or update tests for new or changed behavior, each at the lowest layer that can show it, and no test that
   repeats another. `docs/agents/testing.md` says which layer a test belongs in.
 - Keep files and classes small, each with one concern, by refactoring as you go and not when a reviewer asks.
-  - Split a file in the change that adds a second concern to it, or that takes a source file past 400 lines or a test
-    file past 600. These are when to split, not sizes to fill: most files should be well under them.
-  - Cut by concern, not by line count, so each piece has one reason to change and a name that says what it is. Split
-    a file's tests along the same lines.
-  - A file already over its threshold shouldn't grow. Move out the part your change touches first.
-  - `node .github/scripts/file-sizes.cjs` lists the files your branch touches that are over, and CI posts the same
-    list on the pull request. Nothing fails, so the list is yours to act on: split each file, or say in the pull
-    request why not.
+    - Split a file in the change that adds a second concern to it, or that takes a source file past 400 lines or a test
+      file past 600. These are when to split, not sizes to fill: most files should be well under them.
+    - Cut by concern, not by line count, so each piece has one reason to change and a name that says what it is. Split
+      a file's tests along the same lines.
+    - A file already over its threshold shouldn't grow. Move out the part your change touches first.
+    - `node .github/scripts/file-sizes.cjs` lists the files your branch touches that are over, and CI posts the same
+      list on the pull request. Nothing fails, so the list is yours to act on: split each file, or say in the pull
+      request why not.
 - Group the frontend's source by feature, never by kind of file.
-  - A folder in `frontend/src/` is named for what its code is about, in the glossary's term (`projects/`), and
-    holds all of it: pages, components, logic, its `api.ts`, its tests and their `fixtures.ts`. Don't add
-    `components/`, `hooks/`, `utils/`, `shared/` or `common/`.
-  - A test sits beside the file it covers, and a test of a behaviour sits in the feature it exercises. `src/test/`
-    holds only the helpers that every feature's tests use.
-  - The files directly in `src/` are the shell: the routes that put the features together, and what every feature
-    uses. Code that only some features share goes in a small folder named for its concern, as `auth/` is.
-  - Imports between features go one way: a feature that builds on another may import from it, never the reverse.
-    The routes put one feature's section on another's page, as `ProjectDetailPage` takes its sections as children.
-  - A feature folder stays flat until it has a second concern, and then splits by concern, not by kind.
+    - A folder in `frontend/src/` is named for what its code is about, in the glossary's term (`projects/`), and
+      holds all of it: pages, components, logic, its `api.ts`, its tests and their `fixtures.ts`. Don't add
+      `components/`, `hooks/`, `utils/`, `shared/` or `common/`.
+    - A test sits beside the file it covers, and a test of a behaviour sits in the feature it exercises. `src/test/`
+      holds only the helpers that every feature's tests use.
+    - The files directly in `src/` are the shell: the routes that put the features together, and what every feature
+      uses. Code that only some features share goes in a small folder named for its concern, as `auth/` is.
+    - Imports between features go one way: a feature that builds on another may import from it, never the reverse.
+      The routes put one feature's section on another's page, as `ProjectDetailPage` takes its sections as children.
+    - A feature folder stays flat until it has a second concern, and then splits by concern, not by kind.
 - Keep a `.tsx` file to what the screen looks like, and put its logic in `.ts` files, where it can be unit tested.
-  - A component is JSX, its props and calls to the hooks that give it data. It may keep `useState` for something
-    only it shows, `useId`, a `useRef` to an element, and a line or two that chooses what to render.
-  - State with its effects and handlers (loading, saving, deleting, keys, navigation) goes in a `use…` hook in a
-    `.ts` file named for its concern, beside the component (`projects/projectDetail.ts`). The hook returns what the
-    component renders and the functions it calls.
-  - A hook holds state and effects only. What the next state is, what a label says and what is sent are plain
-    exported functions (`projects/projectName.ts`), unit tested as tables.
-  - ESLint refuses `useEffect`, `useLayoutEffect` and `useReducer`, and values from an `api.ts`, `api/` or
-    `telemetry`, in a `.tsx` file outside the tests. Answer it by moving the code, never by disabling the rule.
+    - A component is JSX, its props and calls to the hooks that give it data. It may keep `useState` for something
+      only it shows, `useId`, a `useRef` to an element, and a line or two that chooses what to render.
+    - State with its effects and handlers (loading, saving, deleting, keys, navigation) goes in a `use…` hook in a
+      `.ts` file named for its concern, beside the component (`projects/projectDetail.ts`). The hook returns what the
+      component renders and the functions it calls.
+    - A hook holds state and effects only. What the next state is, what a label says and what is sent are plain
+      exported functions (`projects/projectName.ts`), unit tested as tables.
+    - ESLint refuses `useEffect`, `useLayoutEffect` and `useReducer`, and values from an `api.ts`, `api/` or
+      `telemetry`, in a `.tsx` file outside the tests. Answer it by moving the code, never by disabling the rule.
 - The API's contract is committed as `backend/AppTemplate.Api.Tests/openapi.snapshot.json`, and a backend test fails
   when the OpenAPI document differs from it. When a change to the contract is intended, rewrite the snapshot with the
   command in the failure message and commit it, so the reviewer sees the change as a diff.
@@ -207,8 +207,8 @@ node .github/scripts/file-sizes.cjs
   when it doesn't, write "Not needed:" and a reason of a few words. "Needed" without a link is not an answer. Nothing
   checks the answer, so don't leave the line empty.
 - Leave out of the description what GitHub already shows, so a push or a new PR in the stack doesn't mean editing it:
-  - A stacked PR names only the PR directly below it ("Stacked on #N"), never the whole stack.
-  - Don't state test totals or CI results. CI's checks and its test-results comment show them.
+    - A stacked PR names only the PR directly below it ("Stacked on #N"), never the whole stack.
+    - Don't state test totals or CI results. CI's checks and its test-results comment show them.
 
 ## Agent skills
 
@@ -250,6 +250,12 @@ smoke. What each layer is for, and how to keep the number of tests down, is in `
 In Claude Code, a session starts on Fable (`.claude/settings.json`) and a subagent started to implement a ticket is
 the `implementer` agent, which runs on Opus (`.claude/agents/implementer.md`); a request that names a model wins.
 A brief to a subagent passes on the session link for its commits and leaves the model name to the subagent.
+
+### Demo video
+
+`/demo-video` (`.claude/skills/demo-video/SKILL.md`) records a captioned, narrated tour of the running app as an MP4,
+from the storyboard in `frontend/demo/tour.spec.ts`. A change that alters a screen the tour visits can break the
+storyboard without failing a check, since CI doesn't run it: it is brought up to date when the next video is made.
 
 ### Domain docs
 

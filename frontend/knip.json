@@ -17,11 +17,13 @@
     "config": [
       "playwright.config.ts",
       "playwright.smoke.config.ts",
-      "playwright.load.config.ts"
+      "playwright.load.config.ts",
+      "playwright.demo.config.ts"
     ],
-    "entry": ["e2e/**/*.spec.ts"]
+    "entry": ["e2e/**/*.spec.ts", "demo/tour.spec.ts"]
   },
   "eslint": {
     "config": ["eslint.config.js"]
-  }
+  },
+  "ignoreBinaries": ["ffmpeg"]
 }

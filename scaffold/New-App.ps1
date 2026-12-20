@@ -143,7 +143,7 @@ if (-not $resuming) {
     }
 
     if ($Tagline) {
-        foreach ($file in 'frontend/index.html', 'frontend/src/App.tsx', 'frontend/src/App.test.tsx') {
+        foreach ($file in 'frontend/index.html', 'frontend/src/App.tsx', 'frontend/src/App.test.tsx', 'frontend/demo/tour.spec.ts') {
             Edit-File (Join-Path $appRoot $file) 'A starting point for new apps.' $Tagline
         }
     }
