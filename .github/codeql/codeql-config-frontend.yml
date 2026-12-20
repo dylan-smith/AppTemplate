@@ -1,0 +1,6 @@
+# CodeQL configuration for the JavaScript and TypeScript analysis in ci.yml.
+# The demo video's tooling runs only on a developer's machine, when a video is recorded, and keeping the sound Azure
+# text to speech returns is its purpose, which js/http-to-file-access reports. A configuration can't leave out one
+# rule for one folder, so the folder is left out.
+paths-ignore:
+  - frontend/demo
