@@ -1,8 +1,7 @@
 // What the demo video draws over the app: a pointer, since a recording shows none, a ring where it presses, a caption
 // along the bottom, and a card that covers the page for the title and the ending: the app's logo as its header
-// shows it, over a line of text. It runs in the page, before the
-// app's own scripts, so it takes nothing from this file's scope. The director (director.ts) drives it through
-// window.__demo.
+// shows it, over a line of text. It runs in the page, before the app's own scripts, so it takes nothing from this
+// file's scope. The director (director.ts) drives it through window.__demo.
 
 type Overlay = {
   caption: (text: string, atTop: boolean) => void
@@ -38,7 +37,7 @@ export function installOverlay(logo: string) {
     .caption.on { opacity: 1; translate: -50% 0; }
     .caption.top { bottom: auto; top: 58px; }
     .card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; background: #f3f4f6; text-align: center; opacity: 0; transition: opacity 500ms; }
+      justify-content: center; background: #f3f4f6; /* The page's own background (src/theme.ts). */ text-align: center; opacity: 0; transition: opacity 500ms; }
     .card.on { opacity: 1; }
     .card img { width: 520px; height: auto; }
     .card p { margin: 28px 0 0; max-width: 70%; font-size: 26px; line-height: 1.4;

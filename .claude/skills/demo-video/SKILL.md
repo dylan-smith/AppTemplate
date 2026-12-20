@@ -110,7 +110,7 @@ From `frontend/`, with the dependencies installed (`npm ci`, and `dotnet build` 
 ```bash
 export AZURE_SPEECH_REGION=<the Speech resource's region>
 export AZURE_SPEECH_KEY="$(az cognitiveservices account keys list -g <its resource group> -n <its name> --query key1 -o tsv)"
-E2E_API_PORT=20901 E2E_WEB_PORT=30901 npm run demo:video > <scratch>/demo-video.log 2>&1
+E2E_API_PORT=<port> E2E_WEB_PORT=<port> npm run demo:video > <scratch>/demo-video.log 2>&1
 ```
 
 The two `AZURE_SPEECH` variables give the video its narration, from an Azure Speech resource. Never print the key or

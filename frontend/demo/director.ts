@@ -2,12 +2,14 @@ import type { Browser, BrowserContext, Locator, Page } from '@playwright/test'
 import { sessionStorageEntry } from '../e2e/fixtures'
 import { webUrl } from '../e2e/urls'
 import { readFileSync } from 'node:fs'
-import { narrate } from './narration'
+import type { Recording } from './encode'
+import { narrate, type Clip } from './narration'
 import { installOverlay } from './overlay'
 
 // Uses the app as a person would, slowly enough to follow on video: the pointer glides to what it clicks, text is
-// typed a key at a time, and a caption stays up long enough to read and to hear read aloud. The tour (tour.spec.ts) is written with these
-// and never with the page's own click and fill, which act at once and leave the pointer where it was.
+// typed a key at a time, and a caption stays up long enough to read and to hear read aloud. The tour (tour.spec.ts)
+// is written with these and never with the page's own click and fill, which act at once and leave the pointer where
+// it was.
 
 // The window's size in CSS pixels. The app's text is drawn larger than on a screen (see playwright.demo.config.ts), so
 // it reads at the size a video is usually watched.
@@ -40,7 +42,7 @@ export class Director {
   private readonly leadInSeconds: number
   private readonly narrationDir: string
   // What is said, and how far into the recording each line starts.
-  private readonly spoken: { file: string; atSeconds: number }[] = []
+  private readonly narration: Recording['narration'] = []
 
   private constructor(
     page: Page,
@@ -89,11 +91,11 @@ export class Director {
 
   // Says the text from now, when there is a voice (see narration.ts), and returns how long that takes or the text
   // takes to read, whichever is longer.
-  private say(text: string, clip: Awaited<ReturnType<typeof narrate>>) {
+  private say(text: string, clip: Clip | undefined) {
     if (!clip) {
       return readingTime(text)
     }
-    this.spoken.push({
+    this.narration.push({
       file: clip.file,
       atSeconds: (Date.now() - this.recordingFrom) / 1000 - this.leadInSeconds,
     })
@@ -231,7 +233,7 @@ export class Director {
   }
 
   // Ends the recording and returns the video's path, how much of its start to cut, and what is said over the rest.
-  async finish() {
+  async finish(): Promise<Recording> {
     await this.caption('')
     const video = this.page.video()
     await this.context.close()
@@ -241,7 +243,7 @@ export class Director {
     return {
       path: await video.path(),
       leadInSeconds: this.leadInSeconds,
-      spoken: this.spoken,
+      narration: this.narration,
     }
   }
 }

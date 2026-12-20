@@ -71,8 +71,7 @@ test('records the demo video', async ({ browser }, testInfo) => {
     throw error
   }
 
-  const { path, leadInSeconds, spoken } = await d.finish()
-  const made = encode(path, leadInSeconds, spoken, outDir)
+  const made = encode(await d.finish(), outDir)
   console.log(`Demo video: ${made.video}`)
   console.log(
     narrated
