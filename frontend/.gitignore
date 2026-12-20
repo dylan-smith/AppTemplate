@@ -29,6 +29,9 @@ dist-ssr
 /blob-report/
 /playwright/.cache/
 
+# The demo video and its stills (see demo/tour.spec.ts)
+/demo/out/
+
 # Vitest
 /vitest-report/
 

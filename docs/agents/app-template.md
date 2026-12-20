@@ -39,6 +39,9 @@ its counterpart, and remove one when the two stop corresponding.
 - **Agent and contributor docs**: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, `SECURITY.md` and
   everything under `docs/agents/`, this doc included. The conventions in `AGENTS.md` matter most: a rule learned here
   is a rule every new app needs.
+- **The demo video**: the `/demo-video` skill in `.claude/skills/demo-video/`, and in `frontend/demo/` what records
+  the video: `director.ts`, `overlay.ts`, `narration.ts` and `encode.ts`. The storyboard, `tour.spec.ts`, is each
+  app's own, as are the skill's lines about what the app is and the card `overlay.ts` draws from the app's logo.
 - **Claude Code configuration**: `.claude/settings.json` (the model, the hooks and the permission rules) and the
   agents in `.claude/agents/`.
 - **Lint, build and dev configuration**: `.editorconfig`, `.gitignore`, `.devcontainer/`, `AppTemplate.slnx`,

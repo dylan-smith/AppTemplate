@@ -251,6 +251,12 @@ In Claude Code, a session starts on Fable (`.claude/settings.json`) and a subage
 the `implementer` agent, which runs on Opus (`.claude/agents/implementer.md`); a request that names a model wins.
 A brief to a subagent passes on the session link for its commits and leaves the model name to the subagent.
 
+### Demo video
+
+`/demo-video` (`.claude/skills/demo-video/SKILL.md`) records a captioned, narrated tour of the running app as an MP4,
+from the storyboard in `frontend/demo/tour.spec.ts`. A change that alters a screen the tour visits can break the
+storyboard without failing a check, since CI doesn't run it: it is brought up to date when the next video is made.
+
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when they're first needed. See
