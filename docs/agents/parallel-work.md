@@ -178,4 +178,5 @@ When the last ticket is done, and before the end report, the session runs the Sp
 and every sentence of the spec's Solution is in that code, is in the left-out list on the spec's issue, or is a
 finding. A requirement the spec has and the code lacks goes to an implementer, on the branch of the ticket it belongs
 with, or in a pull request stacked on one of those branches when it belongs with none, and the end report waits until
-those fixes are pushed and their checks pass. What the spec doesn't settle is a question for the end report, as above.
+those fixes are pushed and their checks pass. What the spec doesn't settle is a question for the end report, as it is
+in a ticket's review.
