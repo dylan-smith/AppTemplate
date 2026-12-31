@@ -220,10 +220,14 @@ jobs:
       - name: Build frontend
         run: VITE_API_BASE_URL=http://localhost:5269 VITE_ENABLE_TEST_SIGN_IN=true npm run build
       - name: Run Playwright tests
+        id: test
         env:
           VITE_API_BASE_URL: http://localhost:5269
           VITE_ENABLE_TEST_SIGN_IN: 'true'
         run: npx playwright test
+      - name: Collect Playwright Report
+        if: always() && steps.test.outcome != 'skipped'
+        run: cp playwright-report/results.json ../e2e-playwright-report.json
       - name: Publish E2E Test Results
         uses: EnricoMi/publish-unit-test-result-action@v2
         if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -237,7 +241,9 @@ jobs:
         if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         with:
           name: test-results-e2e
-          path: e2e-test-results.json
+          path: |
+            e2e-test-results.json
+            e2e-playwright-report.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}

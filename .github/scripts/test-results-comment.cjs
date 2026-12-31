@@ -1,7 +1,7 @@
 // Creates or updates the PR comment that summarizes the backend, frontend and E2E test results.
 // Run from actions/github-script, which passes in `github` and `context`. The test result summaries must
-// already be downloaded to test-results/, along with the backend and frontend coverage reports, and
-// BACKEND_RESULT, FRONTEND_RESULT and E2E_RESULT hold each test job's result.
+// already be downloaded to test-results/, along with the backend and frontend coverage reports and
+// Playwright's JSON report, and BACKEND_RESULT, FRONTEND_RESULT and E2E_RESULT hold each test job's result.
 const fs = require('fs');
 const path = require('path');
 
@@ -116,12 +116,55 @@ function percentage(covered, total) {
   return total === 0 ? '—' : `${((covered / total) * 100).toFixed(1)}% (${covered}/${total})`;
 }
 
+// Lists the E2E tests that failed and then passed on a retry, from Playwright's JSON report. They don't fail
+// the run, so the list is what makes them seen. Empty when there are none.
+function flakySection() {
+  const file = 'test-results/e2e-playwright-report.json';
+  if (!fs.existsSync(file)) {
+    return [];
+  }
+  let names;
+  try {
+    names = JSON.parse(fs.readFileSync(file, 'utf8')).suites.flatMap((suite) => flakyTests(suite, []));
+  } catch (error) {
+    // The rest of the comment is worth posting without the list.
+    console.warn(`Could not read ${file}: ${error.message}`);
+    return ['⚠️ The list of flaky tests could not be read from the Playwright report.'];
+  }
+  if (names.length === 0) {
+    return [];
+  }
+  return [
+    '### ⚠️ Flaky E2E Tests',
+    'These failed, then passed on a retry. A flaky test does not fail the run.',
+    names.map((name) => `- ${codeSpan(name)}`).join('\n'),
+  ];
+}
+
+// A file's suite is titled with the file's name, and each `describe` in it is a suite of its own.
+function flakyTests(suite, parents) {
+  const titles = [...parents, suite.title];
+  return [
+    ...(suite.specs ?? [])
+      .filter((spec) => spec.tests.some((test) => test.status === 'flaky'))
+      .map((spec) => [...titles, spec.title].join(' › ')),
+    ...(suite.suites ?? []).flatMap((child) => flakyTests(child, titles)),
+  ];
+}
+
+// Fenced with more backticks than the text has in a row, so that a backtick in it doesn't end the span.
+function codeSpan(text) {
+  const longest = Math.max(0, ...[...text.matchAll(/`+/g)].map(([run]) => run.length));
+  const fence = '`'.repeat(longest + 1);
+  return `${fence} ${text} ${fence}`;
+}
+
 module.exports = async ({ github, context }) => {
   const marker = '<!-- apptemplate-test-results -->';
   const sections = [
     { title: 'Backend Tests', file: 'backend', result: process.env.BACKEND_RESULT },
     { title: 'Frontend Unit Tests', file: 'frontend', result: process.env.FRONTEND_RESULT },
-    { title: 'E2E Tests', file: 'e2e', result: process.env.E2E_RESULT },
+    { title: 'E2E Tests', file: 'e2e', result: process.env.E2E_RESULT, details: flakySection },
   ];
 
   // Each test job writes its results as JSON via publish-unit-test-result-action (json_file).
@@ -138,6 +181,7 @@ module.exports = async ({ github, context }) => {
     if (results.conclusion !== 'success') {
       body.push(`[View failure details](${results.check_url})`);
     }
+    body.push(...(section.details?.() ?? []));
   }
   body.push(...coverageSection());
 

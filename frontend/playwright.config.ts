@@ -14,6 +14,8 @@ export default defineConfig({
         ['github'],
         ['html'],
         ['junit', { outputFile: 'playwright-report/results.xml' }],
+        // Says which tests passed only on a retry, for the pull request's test results comment.
+        ['json', { outputFile: 'playwright-report/results.json' }],
       ]
     : 'list',
   use: {
