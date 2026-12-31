@@ -1,0 +1,6 @@
+# Check every text file out with LF on every machine, whatever its core.autocrlf says, to match .editorconfig
+* text=auto eol=lf
+
+# Images are never converted, even if git takes one for text
+*.png binary
+*.webp binary
