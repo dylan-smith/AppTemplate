@@ -269,6 +269,9 @@ A grilling session (`/grill-with-docs`) settles what to build: behaviour, scope,
 is split into tickets and pull requests is settled afterwards, by `/to-tickets`, so a grilling question or a spec
 leaves it out.
 
+When a grilling session settles a change to a rule the code already has, find every place the code applies that rule
+before the session ends, and ask the user about each one whose behaviour the change shifts.
+
 A grilling session changes no files: no code, glossary or ADR. A term it settles goes into the spec with its
 definition, by `/to-spec`, and into `GLOSSARY.md` in the pull request of the ticket that implements it.
 
