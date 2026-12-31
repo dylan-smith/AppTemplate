@@ -44,9 +44,9 @@ its counterpart, and remove one when the two stop corresponding.
   app's own, as are the skill's lines about what the app is and the card `overlay.ts` draws from the app's logo.
 - **Claude Code configuration**: `.claude/settings.json` (the model, the hooks and the permission rules) and the
   agents in `.claude/agents/`.
-- **Lint, build and dev configuration**: `.editorconfig`, `.gitignore`, `.devcontainer/`, `AppTemplate.slnx`,
-  `backend/Directory.Build.props`, the project files, and in `frontend/` the ESLint, Prettier, TypeScript, Vite and
-  Playwright configuration, `index.html`, `.gitignore` and the scripts in `package.json`.
+- **Lint, build and dev configuration**: `.editorconfig`, `.gitattributes`, `.gitignore`, `.devcontainer/`,
+  `AppTemplate.slnx`, `backend/Directory.Build.props`, the project files, and in `frontend/` the ESLint, Prettier,
+  TypeScript, Vite and Playwright configuration, `index.html`, `.gitignore` and the scripts in `package.json`.
 - **The Database CLI**: the C# files and the project file in `backend/AppTemplate.Database/`, and the two scripts
   that create the users and projects tables (`Scripts/0001` and `Scripts/0002`).
 - **The API's shell and sign-in**: `Program.cs`, the app settings, `Authentication/` and `Data/` in
