@@ -44,7 +44,8 @@ whatever the environment says.
 - **A new table, column, constraint or index**: a SQL Server test when the in-memory database can't show the
   mistake: a cascade, a unique index, a precision or length that must match a validator.
 - **A new feature as a whole**: one E2E journey a user would recognise, from the first click to seeing the
-  result after a reload, and an axe scan of each new screen state.
+  result after a reload, and an axe scan of each new screen state, made with `expectNoAxeViolations`
+  (`frontend/e2e/axeScan.ts`).
 - **Something only a real browser shows** (history, the prompt on closing a tab, a phone-sized screen): E2E.
 
 Logic is easier to unit test when it is a plain function in a file of its own, apart from the component or

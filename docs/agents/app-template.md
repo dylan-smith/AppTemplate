@@ -58,7 +58,7 @@ its counterpart, and remove one when the two stop corresponding.
   `mockFetch.ts` and `projectFixtures.ts` in `frontend/src/test/`.
 - **Projects in the frontend**: `frontend/src/projects/`.
 - **E2E tests**: in `frontend/e2e/`, the specs `a11y.spec.ts`, `auth.spec.ts`, `load.spec.ts`, `projects.spec.ts` and
-  `smoke.spec.ts`, and what they run on: `fixtures.ts`, `urls.ts`, `load.global-teardown.ts` and
+  `smoke.spec.ts`, and what they run on: `axeScan.ts`, `fixtures.ts`, `urls.ts`, `load.global-teardown.ts` and
   `smoke.global-setup.ts`.
 
 Anything not listed here is not shared, so code that only this app has needs no entry. A shared file can still get a

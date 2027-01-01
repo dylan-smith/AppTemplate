@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright'
+import { expectNoAxeViolations } from './axeScan'
 import { test, expect, sessionStorageEntry } from './fixtures'
 import { webUrl } from './urls'
 
@@ -13,8 +13,7 @@ test('shows the sign-in page until the user signs in', async ({ page }) => {
   ).toBeVisible()
   await expect(page.getByLabel('Project name')).toBeHidden()
 
-  const results = await new AxeBuilder({ page }).analyze()
-  expect(results.violations).toEqual([])
+  await expectNoAxeViolations(page)
 })
 
 test('signs in as a test user, keeps the sign-in after a reload, and signs out', async ({
