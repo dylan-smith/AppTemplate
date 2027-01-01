@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { postProject } from './api'
+import { expectNoAxeViolations } from './axeScan'
 import { test, expect } from './fixtures'
 import { projectsApiUrl } from './urls'
 
@@ -15,9 +15,7 @@ test.describe('Accessibility', () => {
       page.getByRole('heading', { name: 'Create project' }),
     ).toBeVisible()
 
-    const results = await new AxeBuilder({ page }).analyze()
-
-    expect(results.violations).toEqual([])
+    await expectNoAxeViolations(page)
   })
 
   test('project page has no detectable accessibility violations', async ({
@@ -31,9 +29,7 @@ test.describe('Accessibility', () => {
     try {
       await page.goto(`/projects/${id}`)
       await expect(page.getByRole('heading', { name })).toBeVisible()
-      const results = await new AxeBuilder({ page }).analyze()
-
-      expect(results.violations).toEqual([])
+      await expectNoAxeViolations(page)
     } finally {
       await request.delete(`${projectsApiUrl}/${id}`)
     }
@@ -47,8 +43,6 @@ test.describe('Accessibility', () => {
       page.getByRole('heading', { name: 'Page not found' }),
     ).toBeVisible()
 
-    const results = await new AxeBuilder({ page }).analyze()
-
-    expect(results.violations).toEqual([])
+    await expectNoAxeViolations(page)
   })
 })
