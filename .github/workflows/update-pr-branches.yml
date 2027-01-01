@@ -3,8 +3,8 @@ name: Update PR Branches
 # When a branch changes, merges it into every open pull request that is based on it, so a PR never waits for
 # someone to press "Update branch". That is main for most PRs, and another PR's branch for a PR stacked on it. A
 # merge that conflicts is handed to Claude to resolve, and is only pushed once the checks in
-# check-merge-resolved.sh pass. If it can't be resolved, the PR gets a comment saying so and its branch is left
-# alone.
+# check-merge-resolved.sh pass. If it can't be resolved, the PR's branch is left alone: the PR gets a comment when
+# Claude tried and failed, and otherwise only GitHub's conflict mark shows it.
 #
 # A PR based on main that is opened or reopened gets the same, alone: its branch may have started from an old
 # main, and the next push to main could be a long way off. A PR retargeted to main, as GitHub does to a PR stacked
