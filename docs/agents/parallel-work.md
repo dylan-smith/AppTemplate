@@ -168,10 +168,9 @@ ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
   still working on a stacked ticket pulls its own branch before adding to it: `git fetch origin issue-<number>`, then
   `git merge origin/issue-<number>`.
 - A conflict the workflow can't resolve, with the blocker's branch or with `main`, stays on the pull request: the
-  workflow comments when Claude tried and failed within the job's time limit, and otherwise only GitHub's conflict
-  mark shows it. The session checks that each ticket's pull request is mergeable
-  (`gh pr view <number> --json mergeable`) when it reviews it and before it reports, and sends a conflict back to the
-  ticket's implementer, who merges the base branch and resolves it.
+  workflow comments when Claude tried and failed, and otherwise only GitHub's conflict mark shows it. The session
+  checks that each ticket's pull request is mergeable (`gh pr view <number> --json mergeable`) when it reviews it and
+  before it reports, and sends a conflict back to the ticket's implementer, who merges the base branch and resolves it.
 - When the blocker merges, GitHub deletes its branch and retargets the stacked pull request to `main`. From then it
   is like any other pull request, and `update-pr-branches.yml` is meant to merge `main` into it once it is
   retargeted, and again whenever `main` changes. An agent still working on the ticket checks that its branch has
