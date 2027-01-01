@@ -109,7 +109,7 @@ conflict only when they change different files. When breaking a spec into ticket
 - **List only the blockers a ticket truly needs.** A blocker is a ticket whose code this one can't be written
   without. Coming later in the spec, or touching the same feature, doesn't make a ticket a blocker. Every blocker
   listed without need is a ticket stacked on another, or waiting for its branch, when it could have started from
-  `main`. Record blockers on the ticket, where the issue tracker shows them.
+  `main`. Record blockers as `docs/agents/issue-tracker.md` says ("Blocking").
 - **List in a ticket the files it is expected to change**, so that overlap between tickets shows before work starts.
   This overrides the `/to-tickets` skill's advice to leave paths out: paths go stale in a ticket that waits, and here
   a ticket is implemented soon after it is written. When two tickets with no blocking edge between them list the same
@@ -178,8 +178,8 @@ ticket starts from is `AGENTS.md`'s rule ("Pull requests"):
   `git merge-base --is-ancestor origin/main HEAD`), and merges `origin/main` itself if it hasn't, to build on the
   blocker as it merged.
 - When two tickets in progress turn out to change the same file, the one that merges second gets the conflict when
-  `main` is merged into its branch, and the workflow resolves it or leaves it for the session, as above. That costs
-  less than having run them in order.
+  `main` is merged into its branch, and the workflow resolves it or leaves it on the pull request, as above. That
+  costs less than having run them in order.
 
 When the last ticket is done, and before the end report, the session runs the Spec review of the
 `mattpocock-skills:code-review` skill once more, given the spec instead of a ticket. It reads together the diff
